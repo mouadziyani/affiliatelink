@@ -16,7 +16,7 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
             "(:niche is null or o.offerNiche = :niche) and " +
             "(:advertiserId is null or o.advertiserId = :advertiserId) and " +
             "(:tag is null or t.name = :tag) and " +
-            "(:keyword is null or lower(o.title) like lower(concat('%', :keyword, '%')))" )
+            "(:keyword is null or lower(o.title) like lower(concat('%', cast(:keyword as string), '%')))" )
     Page<Offer> search(@Param("niche") OfferNiche niche, @Param("advertiserId") Long advertiserId,
                        @Param("tag") String tag, @Param("keyword") String keyword, Pageable pageable);
 }
