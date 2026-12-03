@@ -1,0 +1,533 @@
+{
+  "filesData": {
+    "": {
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/entity/Offer.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/service/PublisherServices.java": {
+        "beans": [
+          {
+            "name": "publisherServices",
+            "type": "ma.youcode.affiliatelink.profile.service.PublisherServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.service",
+            "span": {
+              "startLine": 16,
+              "startCharacter": 13,
+              "endLine": 16,
+              "endCharacter": 30
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.service.PublisherServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/service/TagServices.java": {
+        "beans": [
+          {
+            "name": "tagServices",
+            "type": "ma.youcode.affiliatelink.offer.service.TagServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.service",
+            "span": {
+              "startLine": 15,
+              "startCharacter": 13,
+              "endLine": 15,
+              "endCharacter": 24
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.service.TagServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/ProfileSuspended.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/ProfileApi.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/repository/ProfileRepository.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/service/OfferServices.java": {
+        "beans": [
+          {
+            "name": "offerServices",
+            "type": "ma.youcode.affiliatelink.offer.service.OfferServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.service",
+            "span": {
+              "startLine": 25,
+              "startCharacter": 13,
+              "endLine": 25,
+              "endCharacter": 26
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.service.OfferServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/entity/Profile.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/response/OfferResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/controller/TagController.java": {
+        "beans": [
+          {
+            "name": "tagController",
+            "type": "ma.youcode.affiliatelink.offer.controller.TagController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.controller",
+            "span": {
+              "startLine": 13,
+              "startCharacter": 13,
+              "endLine": 13,
+              "endCharacter": 26
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.controller.TagController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/controller/AdvertiserController.java": {
+        "beans": [
+          {
+            "name": "advertiserController",
+            "type": "ma.youcode.affiliatelink.profile.controller.AdvertiserController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.controller",
+            "span": {
+              "startLine": 17,
+              "startCharacter": 13,
+              "endLine": 17,
+              "endCharacter": 33
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.controller.AdvertiserController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/controller/AdminProfileController.java": {
+        "beans": [
+          {
+            "name": "adminProfileController",
+            "type": "ma.youcode.affiliatelink.profile.controller.AdminProfileController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.controller",
+            "span": {
+              "startLine": 13,
+              "startCharacter": 13,
+              "endLine": 13,
+              "endCharacter": 35
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.controller.AdminProfileController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/entity/Publisher.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/request/PublisherReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/service/CampaignServices.java": {
+        "beans": [
+          {
+            "name": "campaignServices",
+            "type": "ma.youcode.affiliatelink.offer.service.CampaignServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.service",
+            "span": {
+              "startLine": 24,
+              "startCharacter": 13,
+              "endLine": 24,
+              "endCharacter": 29
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.service.CampaignServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/shared/exception/ResourceNotFoundException.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/request/AdvertiserReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/enums/PublisherNiche.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/enums/PayoutModel.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/entity/Advertiser.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/repository/PublisherRepository.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/shared/error/ApiError.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/repository/CampaignRepository.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/AffiliatelinkApplication.java": {
+        "beans": [],
+        "packages": [
+          "ma.youcode.affiliatelink"
+        ]
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/controller/PublisherController.java": {
+        "beans": [
+          {
+            "name": "publisherController",
+            "type": "ma.youcode.affiliatelink.profile.controller.PublisherController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.controller",
+            "span": {
+              "startLine": 17,
+              "startCharacter": 13,
+              "endLine": 17,
+              "endCharacter": 32
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.controller.PublisherController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/response/AdvertiserResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/response/TagResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/controller/CampaignController.java": {
+        "beans": [
+          {
+            "name": "campaignController",
+            "type": "ma.youcode.affiliatelink.offer.controller.CampaignController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.controller",
+            "span": {
+              "startLine": 17,
+              "startCharacter": 13,
+              "endLine": 17,
+              "endCharacter": 31
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.controller.CampaignController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/response/ProfileResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/AdvertiserApi.java": {
+        "beans": [
+          {
+            "name": "advertiserApi",
+            "type": "ma.youcode.affiliatelink.profile.AdvertiserApi",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile",
+            "span": {
+              "startLine": 11,
+              "startCharacter": 13,
+              "endLine": 11,
+              "endCharacter": 26
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.AdvertiserApi"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/request/CampaignReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/shared/exception/GlobalExceptionHandler.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/controller/OfferController.java": {
+        "beans": [
+          {
+            "name": "offerController",
+            "type": "ma.youcode.affiliatelink.offer.controller.OfferController",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.controller",
+            "span": {
+              "startLine": 21,
+              "startCharacter": 13,
+              "endLine": 21,
+              "endCharacter": 28
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.controller.OfferController"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/shared/package-info.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/listener/ProfileSuspendedListener.java": {
+        "beans": [
+          {
+            "name": "profileSuspendedListener",
+            "type": "ma.youcode.affiliatelink.offer.listener.ProfileSuspendedListener",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.offer.listener",
+            "span": {
+              "startLine": 11,
+              "startCharacter": 13,
+              "endLine": 11,
+              "endCharacter": 37
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.offer.listener.ProfileSuspendedListener"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/service/ProfileServices.java": {
+        "beans": [
+          {
+            "name": "profileServices",
+            "type": "ma.youcode.affiliatelink.profile.service.ProfileServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.service",
+            "span": {
+              "startLine": 20,
+              "startCharacter": 13,
+              "endLine": 20,
+              "endCharacter": 28
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.service.ProfileServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/enums/CampaignStatus.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/service/ProfileApiImpl.java": {
+        "beans": [
+          {
+            "name": "profileApiImpl",
+            "type": "ma.youcode.affiliatelink.profile.service.ProfileApiImpl",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.service",
+            "span": {
+              "startLine": 10,
+              "startCharacter": 13,
+              "endLine": 10,
+              "endCharacter": 27
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [
+              {
+                "type": "ma.youcode.affiliatelink.profile.repository.AdvertiserRepository",
+                "injectionPoints": [
+                  {
+                    "name": "advertiserRepository",
+                    "span": {
+                      "startLine": 13,
+                      "startCharacter": 47,
+                      "endLine": 13,
+                      "endCharacter": 67
+                    },
+                    "multiple": false
+                  }
+                ]
+              }
+            ],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.service.ProfileApiImpl",
+              "ma.youcode.affiliatelink.profile.ProfileApi"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/repository/AdvertiserRepository.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/repository/OfferRepository.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/request/OfferReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/response/CampaignResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/entity/Campaign.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/enums/OfferNiche.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/service/AdvertiserServices.java": {
+        "beans": [
+          {
+            "name": "advertiserServices",
+            "type": "ma.youcode.affiliatelink.profile.service.AdvertiserServices",
+            "kind": "STEREOTYPE",
+            "package": "ma.youcode.affiliatelink.profile.service",
+            "span": {
+              "startLine": 16,
+              "startCharacter": 13,
+              "endLine": 16,
+              "endCharacter": 31
+            },
+            "primary": false,
+            "profiles": null,
+            "qualifier": null,
+            "dependencies": [],
+            "typeHierarchy": [
+              "ma.youcode.affiliatelink.profile.service.AdvertiserServices"
+            ]
+          }
+        ],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/request/ProfileReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/enums/ProfileStatue.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/shared/exception/ConflictException.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/dto/request/TagReqDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/profile/dto/response/PublisherResDto.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/entity/Tag.java": {
+        "beans": [],
+        "packages": []
+      },
+      "affiliatelink:src/main/java/ma/youcode/affiliatelink/offer/repository/TagRepository.java": {
+        "beans": [],
+        "packages": []
+      }
+    }
+  }
+}
