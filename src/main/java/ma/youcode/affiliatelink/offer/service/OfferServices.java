@@ -75,8 +75,9 @@ public class OfferServices {
     private void setTags(Offer offer, List<String> rawTags) {
         offer.getTags().clear();
         if (rawTags == null) return;
-        for (String rawTag : new LinkedHashSet<>(rawTags)) {
-            String name = rawTag.trim().toLowerCase();
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        for (String rawTag : rawTags) names.add(rawTag.trim().toLowerCase());
+        for (String name : names) {
             Tag tag = tagRepository.findByName(name).orElseGet(() -> tagRepository.save(new Tag(name)));
             offer.getTags().add(tag);
         }

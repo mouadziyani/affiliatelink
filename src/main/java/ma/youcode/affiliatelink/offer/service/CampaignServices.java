@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -54,7 +55,7 @@ public class CampaignServices {
         Campaign campaign = campaignRepository.findLockedById(id).orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
         if (status == CampaignStatus.ACTIVE) {
             List<Campaign> current = campaignRepository.findByOfferIdAndStatus(campaign.getOffer().getId(), CampaignStatus.ACTIVE);
-            current.stream().filter(c -> !c.getId().equals(id)).forEach(c -> c.transitionTo(CampaignStatus.PAUSED));
+            current.stream().filter(c -> !Objects.equals(c.getId(), id)).forEach(c -> c.transitionTo(CampaignStatus.PAUSED));
             campaignRepository.flush();
         }
         campaign.transitionTo(status);
