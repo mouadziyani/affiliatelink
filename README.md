@@ -169,23 +169,7 @@ Le rôle ne suffit pas : un advertiser a le droit de gérer **des** offres, mais
 
 ## 🔗 Chaîne de filtres
 
-```mermaid
-flowchart TD
-    A[Requête HTTP] --> B[DelegatingFilterProxy → FilterChainProxy]
-    B --> C[SecurityContextHolderFilter]
-    C --> D[HeaderWriterFilter]
-    D --> E[LogoutFilter]
-    E --> F["⭐ BearerTokenAuthenticationFilter<br/>(filtre JWT — OAuth2 Resource Server)"]
-    F -->|token invalide / expiré| X401["AuthenticationEntryPoint → 401"]
-    F -->|pas de token ou token valide| G[RequestCacheAwareFilter<br/>SecurityContextHolderAwareRequestFilter]
-    G --> H[AnonymousAuthenticationFilter]
-    H --> I[ExceptionTranslationFilter]
-    I --> J["AuthorizationFilter<br/>(requestMatchers)"]
-    J -->|règle OK| K[DispatcherServlet → Controller]
-    J -->|utilisateur anonyme| X401b["AuthenticationEntryPoint → 401"]
-    J -->|connecté mais rôle insuffisant| X403["AccessDeniedHandler → 403"]
-    K -->|AccessDeniedException du service<br/>offre d'un autre advertiser| X403b["GlobalExceptionHandler → 403"]
-```
+![Chaîne de filtres Spring Security](docs/Chaine_de_filtres.png)
 
 ### Requête autorisée — `POST /api/offres` avec un token ADVERTISER valide
 
@@ -215,63 +199,7 @@ flowchart TD
 
 ## 🧩 Diagramme de classes
 
-```mermaid
-classDiagram
-    direction LR
-
-    class UserAccount {
-        -Long id
-        -String email
-        -String password  // hash BCrypt
-        -Role role
-        -Long profileId
-    }
-
-    class RefreshToken {
-        -Long id
-        -String token
-        -Instant expiresAt
-        -boolean revoked
-    }
-
-    class Role {
-        <<enumeration>>
-        ADVERTISER
-        PUBLISHER
-        ADMIN
-    }
-
-    class CurrentUser {
-        <<record>>
-        Long accountId
-        Long profileId
-        String role
-    }
-
-    class Profile {
-        <<abstract>>
-        -Long id
-        -String email
-        -ProfileStatue status
-    }
-    class Advertiser
-    class Publisher
-    class Offer {
-        -Long id
-        -Long advertiserId
-        -String title
-    }
-    class Campaign
-
-    RefreshToken "*" --> "1" UserAccount
-    UserAccount --> Role
-    UserAccount ..> Profile
-    Profile <|-- Advertiser
-    Profile <|-- Publisher
-    Advertiser "1" <.. "*" Offer 
-    Offer "1" --> "*" Campaign
-    CurrentUser ..> UserAccount 
-```
+![Diagramme de classes UML](docs/Diagramme_de_classes_UML.png)
 
 - `UserAccount` (module `security`) contient uniquement les informations de connexion ; les informations métier restent dans `Profile` (module `profile`).
 - Le lien se fait par `profileId`, sans clé étrangère JPA entre modules (Spring Modulith).
