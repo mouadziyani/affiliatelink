@@ -1,4 +1,8 @@
 package ma.youcode.affiliatelink.security.dto.response;
 
-public class AuthResDto {
+public record AuthResDto(
+        String accessToken,
+        String refreshToken,
+        String tokenType
+) {
 }
