@@ -5,8 +5,10 @@ import lombok.AllArgsConstructor;
 import ma.youcode.affiliatelink.offer.dto.request.OfferReqDto;
 import ma.youcode.affiliatelink.offer.dto.response.OfferResDto;
 import ma.youcode.affiliatelink.offer.service.OfferServices;
+import ma.youcode.affiliatelink.security.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -46,8 +48,9 @@ public class OfferController {
     }
 
     @PostMapping
-    public ResponseEntity<OfferResDto> createOffer(@Valid @RequestBody OfferReqDto dto) {
-        OfferResDto offer = offerServices.createOffer(dto);
+    public ResponseEntity<OfferResDto> createOffer(@AuthenticationPrincipal CurrentUser user,
+                                                   @Valid @RequestBody OfferReqDto dto) {
+        OfferResDto offer = offerServices.createOffer(user.profileId(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(offer);
     }
 
@@ -58,11 +61,10 @@ public class OfferController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<OfferResDto> updateOffer(
-            @PathVariable Long id,
-            @Valid @RequestBody OfferReqDto dto
-    ) {
-        OfferResDto offer = offerServices.updateOffer(id, dto);
+    public ResponseEntity<OfferResDto> updateOffer(@PathVariable Long id,
+                                                   @AuthenticationPrincipal CurrentUser user,
+                                                   @Valid @RequestBody OfferReqDto dto) {
+        OfferResDto offer = offerServices.updateOffer(id, user.profileId(), dto);
         return ResponseEntity.ok(offer);
     }
 }
