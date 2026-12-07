@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.security.entity.RefreshToken;
 import ma.youcode.affiliatelink.security.entity.UserAccount;
 import ma.youcode.affiliatelink.security.repository.RefreshTokenRepository;
-import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -33,9 +33,10 @@ public class RefreshTokenService {
     }
 
     public RefreshToken verify(String token){
-        RefreshToken refreshToken = repository.findByToken(token).orElseThrow(()->new ResourceNotFoundException("Invalid refresh token"));
+        RefreshToken refreshToken = repository.findByToken(token)
+                .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
         if (refreshToken.isRevoked() || refreshToken.getExpiresAt().isBefore(Instant.now())) {
-            throw  new ResourceNotFoundException("Invalid refresh token");
+            throw new BadCredentialsException("Invalid refresh token");
         }
         return  refreshToken;
     }
