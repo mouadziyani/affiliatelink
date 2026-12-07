@@ -14,6 +14,7 @@ import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,8 +28,14 @@ public class CampaignServices {
     private final AdvertiserApi advertiserApi;
 
     @Transactional
-    public CampaignResDto create(Long offerId, CampaignReqDto dto) {
-        Offer offer = offerRepository.findById(offerId).orElseThrow(() -> new ResourceNotFoundException("Offer not found"));
+    public CampaignResDto create(Long offerId, Long advertiserId, CampaignReqDto dto) {
+        Offer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Offer not found"));
+
+        if (!offer.getAdvertiserId().equals(advertiserId)) {
+            throw new AccessDeniedException("You can only manage your own offers");   // → 403
+        }
+
         if (!advertiserApi.existsById(offer.getAdvertiserId()))
             throw new ResourceNotFoundException("Advertiser not found");
         if (!advertiserApi.isActive(offer.getAdvertiserId()))
@@ -40,6 +47,7 @@ public class CampaignServices {
                 throw new ConflictException("CPA percentage must be between 0 and 100");
         } else if (dto.payoutValue().compareTo(BigDecimal.ZERO) <= 0)
             throw new ConflictException("Payout value must be positive");
+
         Campaign campaign = Campaign.builder()
                 .name(dto.name())
                 .startDate(dto.startDate())
@@ -51,8 +59,14 @@ public class CampaignServices {
     }
 
     @Transactional
-    public void changeStatus(Long id, CampaignStatus status) {
-        Campaign campaign = campaignRepository.findLockedById(id).orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
+    public void changeStatus(Long id, Long advertiserId, CampaignStatus status) {
+        Campaign campaign = campaignRepository.findLockedById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Campaign not found"));
+
+        if (!campaign.getOffer().getAdvertiserId().equals(advertiserId)) {
+            throw new AccessDeniedException("You can only manage your own campaigns");   // → 403
+        }
+
         if (status == CampaignStatus.ACTIVE) {
             List<Campaign> current = campaignRepository.findByOfferIdAndStatus(campaign.getOffer().getId(), CampaignStatus.ACTIVE);
             current.stream().filter(c -> !Objects.equals(c.getId(), id)).forEach(c -> c.transitionTo(CampaignStatus.PAUSED));
