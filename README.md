@@ -94,8 +94,8 @@ offer    ──► security (CurrentUser)    offer    ──► profile (Adverti
 
 - L'API est un **resource server** : elle accepte des JWT dans le header `Authorization: Bearer <token>`.
 - Les tokens sont **signés en HS256** avec une clé symétrique issue de la variable d'environnement `JWT_SECRET` (≥ 256 bits).
-    - `NimbusJwtEncoder` **signe** les tokens (login, refresh).
-    - `NimbusJwtDecoder` **vérifie** la signature et l'expiration à chaque requête.
+  - `NimbusJwtEncoder` **signe** les tokens (login, refresh).
+  - `NimbusJwtDecoder` **vérifie** la signature et l'expiration à chaque requête.
 - Contenu du token : `sub` (id du compte), `role`, `profileId`, `iat`, `exp`. **Aucune donnée personnelle** (pas d'email) — loi 09-08.
 - Pas de serveur d'autorisation externe (Google, Keycloak…) : l'application délivre elle-même ses tokens, car le brief impose une inscription avec mot de passe haché et un refresh token révocable.
 
@@ -324,10 +324,6 @@ Au premier démarrage, `AdminSeeder` crée le compte ADMIN.
 
 ---
 
-<<<<<<< Updated upstream
-Developed by **Mouad Ziyani**  
-Sprint 3 — Brief 2
-=======
 ## 📡 Utiliser l'API
 
 ### Endpoints d'authentification (publics)
@@ -497,4 +493,3 @@ Chaque pull request cite la documentation consultée pour le choix de sécurité
 © 2025-2026 Mouad Ziyani — **Tous droits réservés.**
 
 Ce projet est publié uniquement à titre de démonstration (portfolio). Il est **interdit** de copier, cloner, modifier, redistribuer ou réutiliser ce code, en tout ou en partie, sans l'autorisation écrite préalable de l'auteur. Voir le fichier [LICENSE](LICENSE).
->>>>>>> Stashed changes
