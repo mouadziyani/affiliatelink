@@ -1,4 +1,6 @@
 package ma.youcode.affiliatelink.security.dto.request;
 
-public class RefreshTokenReqDto {
+import jakarta.validation.constraints.NotBlank;
+
+public record RefreshTokenReqDto (@NotBlank String refreshToken) {
 }
