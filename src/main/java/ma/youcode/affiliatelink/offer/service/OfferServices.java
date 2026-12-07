@@ -14,6 +14,7 @@ import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,11 +29,11 @@ public class OfferServices {
     private final AdvertiserApi advertiserApi;
 
     @Transactional
-    public OfferResDto createOffer(OfferReqDto dto) {
-        requireActiveAdvertiser(dto.advertiserId());
-        if (offerRepository.existsByAdvertiserIdAndTitle(dto.advertiserId(), dto.title()))
+    public OfferResDto createOffer(Long advertiserId, OfferReqDto dto) {
+        requireActiveAdvertiser(advertiserId);
+        if (offerRepository.existsByAdvertiserIdAndTitle(advertiserId, dto.title()))
             throw new ConflictException("Advertiser already has an offer with this title");
-        Offer offer = Offer.builder().advertiserId(dto.advertiserId()).title(dto.title())
+        Offer offer = Offer.builder().advertiserId(advertiserId).title(dto.title())
                 .description(dto.description()).landingUrl(dto.landingUrl()).offerNiche(dto.offerNiche()).build();
         setTags(offer, dto.tags());
         return toResDto(offerRepository.save(offer));
@@ -52,13 +53,17 @@ public class OfferServices {
     }
 
     @Transactional
-    public OfferResDto updateOffer(Long id, OfferReqDto dto) {
+    public OfferResDto updateOffer(Long id, Long advertiserId, OfferReqDto dto) {
         Offer offer = offerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Offer with id " + id + " not found"));
-        requireActiveAdvertiser(dto.advertiserId());
-        if (offerRepository.existsByAdvertiserIdAndTitleAndIdNot(dto.advertiserId(), dto.title(), id))
+
+        if (!offer.getAdvertiserId().equals(advertiserId)) {
+            throw new AccessDeniedException("You can only modify your own offers");   // → 403
+        }
+
+        requireActiveAdvertiser(advertiserId);
+        if (offerRepository.existsByAdvertiserIdAndTitleAndIdNot(advertiserId, dto.title(), id))
             throw new ConflictException("Advertiser already has an offer with this title");
-        offer.setAdvertiserId(dto.advertiserId());
         offer.setTitle(dto.title());
         offer.setDescription(dto.description());
         offer.setLandingUrl(dto.landingUrl());

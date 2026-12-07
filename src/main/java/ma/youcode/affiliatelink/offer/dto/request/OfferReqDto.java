@@ -9,7 +9,6 @@ import ma.youcode.affiliatelink.offer.enums.OfferNiche;
 import java.util.List;
 
 public record OfferReqDto(
-        @NotNull @Positive Long advertiserId,
         @NotBlank @Size(max = 100) String title,
         @NotBlank @Size(max = 2000) String description,
         @NotBlank @Size(max = 2048) String landingUrl,
