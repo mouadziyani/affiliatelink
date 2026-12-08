@@ -6,7 +6,9 @@ import ma.youcode.affiliatelink.offer.dto.request.CampaignReqDto;
 import ma.youcode.affiliatelink.offer.dto.response.CampaignResDto;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.service.CampaignServices;
+import ma.youcode.affiliatelink.security.CurrentUser;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,8 +21,10 @@ public class CampaignController {
 
     @PostMapping("/offres/{offerId}/campaigns")
     @ResponseStatus(HttpStatus.CREATED)
-    public CampaignResDto create(@PathVariable Long offerId, @Valid @RequestBody CampaignReqDto dto) {
-        return services.create(offerId, dto);
+    public CampaignResDto create(@PathVariable Long offerId,
+                                 @AuthenticationPrincipal CurrentUser user,
+                                 @Valid @RequestBody CampaignReqDto dto) {
+        return services.create(offerId, user.profileId(), dto);
     }
 
     @GetMapping("/campaigns")
@@ -30,7 +34,9 @@ public class CampaignController {
 
     @PatchMapping("/campaigns/{id}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeStatus(@PathVariable Long id, @RequestParam CampaignStatus status) {
-        services.changeStatus(id, status);
+    public void changeStatus(@PathVariable Long id,
+                             @AuthenticationPrincipal CurrentUser user,
+                             @RequestParam CampaignStatus status) {
+        services.changeStatus(id, user.profileId(), status);
     }
 }
