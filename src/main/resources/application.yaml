@@ -28,3 +28,4 @@ admin:
 
 affiliate:
   link-base-url: ${AFFILIATE_LINK_BASE_URL:http://localhost:8080}
+  ip-hash-secret: ${IP_HASH_SECRET}
