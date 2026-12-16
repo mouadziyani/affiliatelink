@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpHeaders;
 
 import java.net.URI;
 import java.util.LinkedHashMap;
@@ -83,5 +84,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleForbidden(
             AccessDeniedException exception, HttpServletRequest request) {
         return problem(HttpStatus.FORBIDDEN, "Access denied", request);
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ProblemDetail> handleTooManyRequests(
+            TooManyRequestsException exception, HttpServletRequest request) {
+        ProblemDetail detail = createProblem(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.getRetryAfterSeconds()))
+                .body(detail);
     }
 }
