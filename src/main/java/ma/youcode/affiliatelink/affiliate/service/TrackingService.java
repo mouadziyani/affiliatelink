@@ -21,6 +21,7 @@ public class TrackingService {
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
     private final IpHasher ipHasher;
+    private final CommissionService commissionService;
     //    save click + send link
     @Transactional
     public String click(String code, String ip) {
@@ -49,6 +50,9 @@ public class TrackingService {
 
         //. link offer
         String separator = campaign.landingUrl().contains("?") ? "&" : "?";
+        if (saved.isBillable() && campaign.payoutModel().equals("CPC")) {
+            commissionService.create(campaign, participation, campaign.payoutValue(), null, saved.getId());
+        }
         return campaign.landingUrl() + separator + "aff_click_id=" + saved.getId();
     }
 }

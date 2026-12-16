@@ -1,10 +1,16 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
 import lombok.RequiredArgsConstructor;
+import ma.youcode.affiliatelink.affiliate.dto.request.DecisionReqDto;
+import ma.youcode.affiliatelink.affiliate.dto.response.CommissionResDto;
 import ma.youcode.affiliatelink.affiliate.entity.Commission;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
+import ma.youcode.affiliatelink.affiliate.enums.CommissionStatus;
 import ma.youcode.affiliatelink.affiliate.repository.CommissionRepository;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
+import ma.youcode.affiliatelink.shared.exception.ConflictException;
+import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +24,7 @@ public class CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
 
-    // crée une commission EN_ATTENTE. Renvoie false si le budget est épuisé.
+    // US4 : crée une commission EN_ATTENTE. Renvoie false si le budget est épuisé.
     @Transactional
     public boolean create(CampaignInfo campaign, Participation participation, BigDecimal amount,
                           Long conversionId, UUID clickId) {
@@ -35,5 +41,44 @@ public class CommissionService {
         commission.setAmount(amount);
         commissionRepository.save(commission);
         return true;
+    }
+
+    // US5 : l'advertiser valide ou refuse une commission
+    @Transactional
+    public CommissionResDto decide(Long advertiserId, Long commissionId, DecisionReqDto request) {
+
+        // 1. la commission doit exister (404)
+        Commission commission = commissionRepository.findById(commissionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Commission not found"));
+
+        // 2. seul l'advertiser de la campagne décide (Karim -> 403)
+        if (!commission.getAdvertiserId().equals(advertiserId)) {
+            throw new AccessDeniedException("Not your campaign");
+        }
+
+        // 3. une commission déjà validée ou refusée ne change plus (409)
+        if (commission.getStatus() != CommissionStatus.EN_ATTENTE) {
+            throw new ConflictException("Commission already " + commission.getStatus());
+        }
+
+        if (request.validate()) {
+            // 4. validation
+            commission.setStatus(CommissionStatus.VALIDEE);
+        } else {
+            // 5. refus : motif obligatoire, et l'argent revient au budget
+            if (request.reason() == null || request.reason().isBlank()) {
+                throw new ConflictException("A reason is required to refuse");
+            }
+            commission.setStatus(CommissionStatus.REFUSEE);
+            commission.setReason(request.reason());
+            budgetService.release(commission.getCampaignId(), commission.getAmount());
+        }
+
+        return toDto(commission);
+    }
+
+    public static CommissionResDto toDto(Commission c) {
+        return new CommissionResDto(c.getId(), c.getCampaignId(), c.getPublisherId(),
+                c.getAmount(), c.getStatus(), c.getReason());
     }
 }
