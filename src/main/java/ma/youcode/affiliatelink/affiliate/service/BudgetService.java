@@ -38,4 +38,11 @@ public class BudgetService {
         }
         return true;
     }
+    // une commission refusée rend son montant au budget
+    @Transactional
+    public void release(Long campaignId, BigDecimal amount) {
+        CampaignBudget budget = budgetRepository.findForUpdate(campaignId)
+                .orElseThrow(() -> new ResourceNotFoundException("Budget not found"));
+        budget.setEngaged(budget.getEngaged().subtract(amount));
+    }
 }
