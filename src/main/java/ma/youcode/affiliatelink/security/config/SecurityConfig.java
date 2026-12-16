@@ -57,6 +57,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/campaigns/*/participations").hasRole("PUBLISHER")
                         .requestMatchers(HttpMethod.POST, "/api/postbacks").hasRole("ADVERTISER")
                         .requestMatchers(HttpMethod.PATCH, "/api/commissions/**").hasRole("ADVERTISER")
+                        .requestMatchers(HttpMethod.GET, "/api/participations/stats").hasRole("PUBLISHER")
+                        .requestMatchers(HttpMethod.GET, "/api/campaigns/stats", "/api/campaigns/*/stats").hasRole("ADVERTISER")
+                        .requestMatchers(HttpMethod.GET, "/api/commissions").hasAnyRole("PUBLISHER", "ADVERTISER")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth -> oauth
