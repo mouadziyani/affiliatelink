@@ -10,4 +10,7 @@ public interface ClickRepository extends JpaRepository<Click, UUID> {
 
     boolean existsByParticipationIdAndIpHashAndBillableTrueAndCreatedAtAfter(
             Long participationId, String ipHash, LocalDateTime since);
+    long countByParticipationIdAndBillable(Long participationId, boolean billable);
+
+    long countByCampaignIdAndBillable(Long campaignId, boolean billable);
 }
