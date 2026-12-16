@@ -8,4 +8,7 @@ import java.util.Optional;
 public interface ConversionRepository extends JpaRepository<Conversion, Long> {
 
     Optional<Conversion> findByAdvertiserIdAndOrderId(Long advertiserId, String orderId);
+    long countByParticipationId(Long participationId);
+
+    long countByCampaignId(Long campaignId);
 }
