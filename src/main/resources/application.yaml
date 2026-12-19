@@ -2,7 +2,7 @@ spring:
   application:
     name: affiliatelink
   profiles:
-    default: dev            
+    default: dev
 
   flyway:
     enabled: true
