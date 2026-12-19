@@ -1,12 +1,8 @@
 spring:
   application:
     name: affiliatelink
-
-  datasource:
-    url: jdbc:postgresql://localhost:5432/affiliatelink
-    username: ${POSTGRES_USER}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
+  profiles:
+    default: dev            
 
   flyway:
     enabled: true
@@ -28,15 +24,13 @@ admin:
   password: ${ADMIN_PASSWORD}
 
 affiliate:
-  link-base-url: ${AFFILIATE_LINK_BASE_URL:http://localhost:8080}
+  link-base-url: ${AFFILIATE_LINK_BASE_URL}
   ip-hash-secret: ${IP_HASH_SECRET}
-  postback:
-    rate-limit-per-minute: ${POSTBACK_RATE_LIMIT_PER_MINUTE:60}
+  attribution-window: 30d
+  billable-click-interval: 10m
+  postback-rate-limit-per-minute: 60
 
 logging:
-  file:
-    name: logs/affiliatelink.log
   level:
     root: INFO
     ma.youcode.affiliatelink: INFO
-    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
