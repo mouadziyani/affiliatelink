@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class PostbackRateLimiterTest {
 
-    private final PostbackRateLimiter limiter = new PostbackRateLimiter(3);
+    private final PostbackRateLimiter limiter = new PostbackRateLimiter(AffiliateTestData.properties());
 
     @Test
     void check_underTheLimit_passes() {
