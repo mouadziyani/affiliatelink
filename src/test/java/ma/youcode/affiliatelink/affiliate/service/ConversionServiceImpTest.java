@@ -24,6 +24,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
+import java.time.Duration;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -59,6 +61,9 @@ class ConversionServiceImpTest {
     private CommissionService commissionService;
     @Spy
     private AffiliateMapper mapper = Mappers.getMapper(AffiliateMapper.class);
+
+    @Spy
+    private AffiliateProperties properties = AffiliateTestData.properties();
 
     @InjectMocks
     private ConversionServiceImp service;
@@ -189,5 +194,19 @@ class ConversionServiceImpTest {
         when(commissionService.create(campaign, participation, new BigDecimal("50"), 5L, null)).thenReturn(false);
 
         assertThatThrownBy(() -> service.declare(SALMA, sale(null))).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void declare_shorterAttributionWindowInConfig_refusesOlderClick() {
+        // la fenêtre vient de la configuration : à 7 jours, un clic de 8 jours est refusé
+        when(properties.attributionWindow()).thenReturn(Duration.ofDays(7));
+        Click click = click(LocalDateTime.now().minusDays(8));
+        when(conversionRepository.findByAdvertiserIdAndOrderId(SALMA, "CMD-1")).thenReturn(Optional.empty());
+        when(clickRepository.findById(click.getId())).thenReturn(Optional.of(click));
+        when(participationRepository.findById(7L)).thenReturn(Optional.of(participation));
+        when(offerApi.getCampaign(3L)).thenReturn(campaign("CPA_FIXED", "50", "ACTIVE"));
+
+        PostbackReqDto request = new PostbackReqDto(click.getId(), "CMD-1", ConversionType.SALE, null);
+        assertThatThrownBy(() -> service.declare(SALMA, request)).isInstanceOf(ConflictException.class);
     }
 }
