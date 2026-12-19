@@ -1,6 +1,8 @@
 package ma.youcode.affiliatelink.affiliate.service.impl;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.affiliate.dto.response.ParticipationResDto;
 import ma.youcode.affiliatelink.affiliate.entity.CampaignBudget;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
@@ -12,7 +14,6 @@ import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.offer.OfferApi;
 import ma.youcode.affiliatelink.profile.ProfileApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import java.util.UUID;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ParticipationServiceImp implements ParticipationService {
 
     private final ParticipationRepository participationRepository;
@@ -27,21 +29,7 @@ public class ParticipationServiceImp implements ParticipationService {
     private final ProfileApi profileApi;
     private final OfferApi offerApi;
     private final AffiliateMapper mapper;
-    private final String linkBaseUrl;
-
-    public ParticipationServiceImp(ParticipationRepository participationRepository,
-                                   CampaignBudgetRepository budgetRepository,
-                                   ProfileApi profileApi,
-                                   OfferApi offerApi,
-                                   AffiliateMapper mapper,
-                                   @Value("${affiliate.link-base-url}") String linkBaseUrl) {
-        this.participationRepository = participationRepository;
-        this.budgetRepository = budgetRepository;
-        this.profileApi = profileApi;
-        this.offerApi = offerApi;
-        this.mapper = mapper;
-        this.linkBaseUrl = linkBaseUrl;
-    }
+    private final AffiliateProperties properties;
 
     @Override
     @Transactional
@@ -76,6 +64,6 @@ public class ParticipationServiceImp implements ParticipationService {
             budgetRepository.save(budget);
         }
         log.info("Publisher {} joined campaign {}", publisherId, campaignId);
-        return mapper.toDto(saved, linkBaseUrl + "/r/" + saved.getCode());
+        return mapper.toDto(saved, properties.linkBaseUrl() + "/r/" + saved.getCode());
     }
 }
