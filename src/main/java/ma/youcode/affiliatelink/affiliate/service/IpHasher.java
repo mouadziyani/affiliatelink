@@ -1,19 +1,20 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+
 @Component
 public class IpHasher {
 
     private final String secret;
 
-    public IpHasher(@Value("${affiliate.ip-hash-secret}") String secret) {
-        this.secret = secret;
+    public IpHasher(AffiliateProperties properties) {
+        this.secret = properties.ipHashSecret();
     }
 
     public String hash(String ip) {
