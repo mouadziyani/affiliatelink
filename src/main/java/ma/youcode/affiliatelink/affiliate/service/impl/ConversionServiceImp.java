@@ -2,6 +2,7 @@ package ma.youcode.affiliatelink.affiliate.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.affiliate.dto.request.PostbackReqDto;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
@@ -38,6 +39,7 @@ public class ConversionServiceImp implements ConversionService {
     private final OfferApi offerApi;
     private final CommissionService commissionService;
     private final AffiliateMapper mapper;
+    private final AffiliateProperties properties;
 
     // la marque déclare une vente ou une inscription
     @Override
@@ -65,10 +67,10 @@ public class ConversionServiceImp implements ConversionService {
             throw new AccessDeniedException("Not your campaign");
         }
 
-        // 4. clic de moins de 30 jours (409)
-        if (click.getCreatedAt().isBefore(LocalDateTime.now().minusDays(30))) {
-            log.warn("Postback refused: click {} is older than 30 days", click.getId());
-            throw new ConflictException("Click is older than 30 days");
+        // 4. clic dans la fenêtre d'attribution (30 jours par défaut) (409)
+        if (click.getCreatedAt().isBefore(LocalDateTime.now().minus(properties.attributionWindow()))) {
+            log.warn("Postback refused: click {} is outside the attribution window", click.getId());
+            throw new ConflictException("Click is outside the attribution window");
         }
 
         // 5. le type doit correspondre au modèle de la campagne (409)
