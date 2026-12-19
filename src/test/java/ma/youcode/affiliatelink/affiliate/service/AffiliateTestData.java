@@ -5,6 +5,9 @@ import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.entity.Commission;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
+
+import java.time.Duration;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +21,16 @@ final class AffiliateTestData {
     static final Long YOUSSEF = 30L;
 
     private AffiliateTestData() {
+    }
+
+    // les mêmes règles qu'en production, avec une limite de 3 postbacks pour les tests
+    static AffiliateProperties properties() {
+        return properties("secret");
+    }
+
+    static AffiliateProperties properties(String ipHashSecret) {
+        return new AffiliateProperties("http://localhost:8080", ipHashSecret,
+                Duration.ofDays(30), Duration.ofMinutes(10), 3);
     }
 
     static CampaignInfo campaign(String model, String payoutValue, String status) {
