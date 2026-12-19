@@ -16,7 +16,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
 
 jwt:
   secret: ${JWT_SECRET}
@@ -34,5 +34,9 @@ affiliate:
     rate-limit-per-minute: ${POSTBACK_RATE_LIMIT_PER_MINUTE:60}
 
 logging:
+  file:
+    name: logs/affiliatelink.log
   level:
-    org.springframework.security: TRACE
+    root: INFO
+    ma.youcode.affiliatelink: INFO
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
