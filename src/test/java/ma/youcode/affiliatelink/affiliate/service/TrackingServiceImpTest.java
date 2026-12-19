@@ -14,6 +14,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
+import org.mockito.Spy;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -44,6 +46,8 @@ class TrackingServiceImpTest {
     private IpHasher ipHasher;
     @Mock
     private CommissionService commissionService;
+    @Spy
+    private AffiliateProperties properties = AffiliateTestData.properties();
 
     @InjectMocks
     private TrackingServiceImp service;
