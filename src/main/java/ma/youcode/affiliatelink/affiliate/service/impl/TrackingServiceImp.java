@@ -2,6 +2,7 @@ package ma.youcode.affiliatelink.affiliate.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
 import ma.youcode.affiliatelink.affiliate.entity.Participation;
 import ma.youcode.affiliatelink.affiliate.repository.ClickRepository;
@@ -27,7 +28,9 @@ public class TrackingServiceImp implements TrackingService {
     private final OfferApi offerApi;
     private final IpHasher ipHasher;
     private final CommissionService commissionService;
-    //    save click + send link
+    private final AffiliateProperties properties;
+
+    // enregistre le clic et renvoie l'URL de la marque
     @Override
     @Transactional
     public String click(String code, String ip) {
@@ -41,12 +44,12 @@ public class TrackingServiceImp implements TrackingService {
             throw new ResourceNotFoundException("Link not found");
         }
 
-        //  1 click every 10 min
+        // un seul clic facturable par IP pendant billableClickInterval (10 min par défaut)
         String ipHash = ipHasher.hash(ip);
         boolean alreadyBilled = clickRepository.existsByParticipationIdAndIpHashAndBillableTrueAndCreatedAtAfter(
-                participation.getId(), ipHash, LocalDateTime.now().minusMinutes(10));
+                participation.getId(), ipHash, LocalDateTime.now().minus(properties.billableClickInterval()));
 
-        // save click + UUID
+        // on enregistre le clic (son id UUID est transmis à la marque)
         Click click = new Click();
         click.setParticipationId(participation.getId());
         click.setCampaignId(campaign.id());
@@ -54,12 +57,13 @@ public class TrackingServiceImp implements TrackingService {
         click.setBillable(!alreadyBilled);
         Click saved = clickRepository.save(click);
 
-        //. link offer
-        String separator = campaign.landingUrl().contains("?") ? "&" : "?";
+        // CPC : chaque clic facturable crée une commission
         if (saved.isBillable() && campaign.payoutModel().equals("CPC")) {
             commissionService.create(campaign, participation, campaign.payoutValue(), null, saved.getId());
         }
         log.debug("Click recorded on participation {} (billable={})", participation.getId(), !alreadyBilled);
+
+        String separator = campaign.landingUrl().contains("?") ? "&" : "?";
         return campaign.landingUrl() + separator + "aff_click_id=" + saved.getId();
     }
 }
