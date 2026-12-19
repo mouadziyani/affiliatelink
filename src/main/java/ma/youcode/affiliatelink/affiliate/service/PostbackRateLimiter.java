@@ -1,5 +1,6 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
+import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.shared.exception.TooManyRequestsException;
 import org.springframework.stereotype.Component;
@@ -9,6 +10,7 @@ import java.util.Map;
 
 // Chaque advertiser a droit à N déclarations par minute (affiliate.postback-rate-limit-per-minute).
 // Un compteur par advertiser : une marque qui dépasse ne bloque pas les autres.
+@Slf4j
 @Component
 public class PostbackRateLimiter {
 
@@ -42,6 +44,8 @@ public class PostbackRateLimiter {
 
         if (window.count() > limitPerMinute) {
             long secondsLeft = (ONE_MINUTE - (now - window.start())) / 1000 + 1;
+            log.warn("Postback rate limit reached for advertiser {} ({} per minute), retry in {} s",
+                    advertiserId, limitPerMinute, secondsLeft);
             throw new TooManyRequestsException("Too many postbacks, retry later", secondsLeft);
         }
     }
