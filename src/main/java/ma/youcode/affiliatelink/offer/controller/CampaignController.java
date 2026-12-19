@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.offer.dto.request.CampaignReqDto;
 import ma.youcode.affiliatelink.offer.dto.response.CampaignResDto;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
-import ma.youcode.affiliatelink.offer.service.CampaignServices;
+import ma.youcode.affiliatelink.offer.service.inter.CampaignService;
 import ma.youcode.affiliatelink.security.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,7 +17,7 @@ import java.util.List;
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class CampaignController {
-    private final CampaignServices services;
+    private final CampaignService services;
 
     @PostMapping("/offres/{offerId}/campaigns")
     @ResponseStatus(HttpStatus.CREATED)
