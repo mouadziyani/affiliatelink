@@ -12,6 +12,9 @@ affiliate:
 logging:
   file:
     name: logs/affiliatelink.log
+  structured:
+    format:
+      file: ecs
   level:
     ma.youcode.affiliatelink: DEBUG
     org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}

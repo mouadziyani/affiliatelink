@@ -5,6 +5,9 @@ spring:
     password: ${DB_PASSWORD}
 
 logging:
+  structured:
+    format:
+      console: ecs
   level:
     root: WARN
     ma.youcode.affiliatelink: INFO

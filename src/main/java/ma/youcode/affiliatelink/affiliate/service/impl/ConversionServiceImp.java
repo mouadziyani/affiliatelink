@@ -41,7 +41,9 @@ public class ConversionServiceImp implements ConversionService {
     private final AffiliateMapper mapper;
     private final AffiliateProperties properties;
 
-    // la marque déclare une vente ou une inscription
+    // la marque déclare une vente ou une inscription.
+    // Chaque refus est loggé avec sa raison : on comprend pourquoi une vente n'apparaît pas sans lire le code.
+    // Jamais de numéro de commande, d'email ou d'IP dans les logs : seulement des identifiants techniques.
     @Override
     @Transactional
     public PostbackResult declare(Long advertiserId, PostbackReqDto request) {
@@ -50,31 +52,40 @@ public class ConversionServiceImp implements ConversionService {
         Optional<Conversion> existing =
                 conversionRepository.findByAdvertiserIdAndOrderId(advertiserId, request.orderId());
         if (existing.isPresent()) {
-            log.info("Duplicate postback ignored for advertiser {}", advertiserId);
+            log.info("Postback ignored (DOUBLON): conversion {} already exists for advertiser {}",
+                    existing.get().getId(), advertiserId);
             return new PostbackResult(mapper.toDto(existing.get()), false);
         }
 
         // 2. le clic doit exister (404)
-        Click click = clickRepository.findById(request.clickId())
-                .orElseThrow(() -> new ResourceNotFoundException("Click not found"));
+        Optional<Click> foundClick = clickRepository.findById(request.clickId());
+        if (foundClick.isEmpty()) {
+            log.warn("Postback refused (CLIC_INCONNU): unknown click for advertiser {}", advertiserId);
+            throw new ResourceNotFoundException("Click not found");
+        }
+        Click click = foundClick.get();
         Participation participation = participationRepository.findById(click.getParticipationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Participation not found"));
         CampaignInfo campaign = offerApi.getCampaign(click.getCampaignId());
 
         // 3. seulement sur ses propres campagnes (403)
         if (!campaign.advertiserId().equals(advertiserId)) {
-            log.warn("Advertiser {} sent a postback for a campaign that is not his", advertiserId);
+            log.warn("Postback refused (AUTRE_MARQUE): advertiser {} declared on campaign {}",
+                    advertiserId, campaign.id());
             throw new AccessDeniedException("Not your campaign");
         }
 
-        // 4. clic dans la fenêtre d'attribution (30 jours par défaut) (409)
+        // 4. clic dans la fenêtre d'attribution (409)
         if (click.getCreatedAt().isBefore(LocalDateTime.now().minus(properties.attributionWindow()))) {
-            log.warn("Postback refused: click {} is outside the attribution window", click.getId());
+            log.warn("Postback refused (FENETRE_DEPASSEE): click {} is older than {} on campaign {}",
+                    click.getId(), properties.attributionWindow(), campaign.id());
             throw new ConflictException("Click is outside the attribution window");
         }
 
         // 5. le type doit correspondre au modèle de la campagne (409)
         if (!typeMatchesModel(request.type(), campaign.payoutModel())) {
+            log.warn("Postback refused (TYPE_INCOMPATIBLE): type {} on a {} campaign {}",
+                    request.type(), campaign.payoutModel(), campaign.id());
             throw new ConflictException("Type does not match the campaign payout model");
         }
 
@@ -92,13 +103,13 @@ public class ConversionServiceImp implements ConversionService {
         BigDecimal amount = commissionAmount(campaign, request.orderAmount());
         boolean created = commissionService.create(campaign, participation, amount, saved.getId(), null);
         if (!created) {
-            log.warn("Postback refused: budget exhausted for campaign {}", campaign.id());
+            log.warn("Postback refused (BUDGET_EPUISE): campaign {} has no budget left", campaign.id());
             throw new ConflictException("Campaign budget is exhausted");
         }
-        log.info("Conversion {} created on campaign {}", saved.getId(), campaign.id());
+        log.info("Postback accepted: conversion {} on campaign {} (participation {})",
+                saved.getId(), campaign.id(), participation.getId());
         return new PostbackResult(mapper.toDto(saved), true);
     }
-
     // CPL -> inscription, CPA -> vente, CPC -> aucune déclaration (on paie au clic)
     private boolean typeMatchesModel(ConversionType type, String payoutModel) {
         return switch (payoutModel) {
