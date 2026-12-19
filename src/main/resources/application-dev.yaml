@@ -1,0 +1,17 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5432/affiliatelink
+    username: ${POSTGRES_USER}
+    password: ${DB_PASSWORD}
+
+affiliate:
+  link-base-url: http://localhost:8080
+
+logging:
+  file:
+    name: logs/affiliatelink.log
+  level:
+    ma.youcode.affiliatelink: DEBUG
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
