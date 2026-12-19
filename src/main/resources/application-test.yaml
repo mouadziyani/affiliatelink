@@ -1,0 +1,15 @@
+jwt:
+  secret: test-secret-key-with-at-least-32-bytes!!
+
+admin:
+  email: admin@test.local
+  password: test-password
+
+affiliate:
+  link-base-url: http://localhost:8080
+  ip-hash-secret: test-ip-secret
+  postback-rate-limit-per-minute: 5
+
+logging:
+  level:
+    ma.youcode.affiliatelink: WARN
