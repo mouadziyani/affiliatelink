@@ -1,13 +1,13 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
+import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.shared.exception.TooManyRequestsException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
 
-// Chaque advertiser a droit à N déclarations par minute.
+// Chaque advertiser a droit à N déclarations par minute (affiliate.postback-rate-limit-per-minute).
 // Un compteur par advertiser : une marque qui dépasse ne bloque pas les autres.
 @Component
 public class PostbackRateLimiter {
@@ -19,8 +19,8 @@ public class PostbackRateLimiter {
     // advertiserId -> sa fenêtre en cours
     private final Map<Long, Window> windows = new HashMap<>();
 
-    public PostbackRateLimiter(@Value("${affiliate.postback.rate-limit-per-minute}") int limitPerMinute) {
-        this.limitPerMinute = limitPerMinute;
+    public PostbackRateLimiter(AffiliateProperties properties) {
+        this.limitPerMinute = properties.postbackRateLimitPerMinute();
     }
 
     // une fenêtre = l'heure de début + le nombre de déclarations depuis ce début
