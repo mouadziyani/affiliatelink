@@ -1,32 +1,41 @@
-package ma.youcode.affiliatelink.offer.service;
+package ma.youcode.affiliatelink.offer.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import ma.youcode.affiliatelink.offer.CampaignStatusChanged;
 import ma.youcode.affiliatelink.offer.dto.request.CampaignReqDto;
 import ma.youcode.affiliatelink.offer.dto.response.CampaignResDto;
 import ma.youcode.affiliatelink.offer.entity.Campaign;
 import ma.youcode.affiliatelink.offer.entity.Offer;
 import ma.youcode.affiliatelink.offer.enums.CampaignStatus;
 import ma.youcode.affiliatelink.offer.enums.PayoutModel;
+import ma.youcode.affiliatelink.offer.mapper.OfferMapper;
 import ma.youcode.affiliatelink.offer.repository.CampaignRepository;
 import ma.youcode.affiliatelink.offer.repository.OfferRepository;
+import ma.youcode.affiliatelink.offer.service.inter.CampaignService;
 import ma.youcode.affiliatelink.profile.AdvertiserApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
-public class CampaignServices {
+public class CampaignServicesImp implements CampaignService {
     private final CampaignRepository campaignRepository;
     private final OfferRepository offerRepository;
     private final AdvertiserApi advertiserApi;
+    private final ApplicationEventPublisher eventPublisher;
+    private final OfferMapper mapper;
 
+    @Override
     @Transactional
     public CampaignResDto create(Long offerId, Long advertiserId, CampaignReqDto dto) {
         Offer offer = offerRepository.findById(offerId)
@@ -35,7 +44,6 @@ public class CampaignServices {
         if (!offer.getAdvertiserId().equals(advertiserId)) {
             throw new AccessDeniedException("You can only manage your own offers");   // → 403
         }
-
         if (!advertiserApi.existsById(offer.getAdvertiserId()))
             throw new ResourceNotFoundException("Advertiser not found");
         if (!advertiserApi.isActive(offer.getAdvertiserId()))
@@ -48,16 +56,14 @@ public class CampaignServices {
         } else if (dto.payoutValue().compareTo(BigDecimal.ZERO) <= 0)
             throw new ConflictException("Payout value must be positive");
 
-        Campaign campaign = Campaign.builder()
-                .name(dto.name())
-                .startDate(dto.startDate())
-                .endDate(dto.endDate()).budget(dto.budget())
-                .payoutModel(dto.payoutModel())
-                .payoutValue(dto.payoutValue()).build();
+        Campaign campaign = mapper.toEntity(dto);
         offer.addCampaign(campaign);
-        return toDto(campaignRepository.save(campaign));
+        Campaign saved = campaignRepository.save(campaign);
+        log.info("Campaign {} created for offer {}", saved.getId(), offerId);
+        return mapper.toDto(saved);
     }
 
+    @Override
     @Transactional
     public void changeStatus(Long id, Long advertiserId, CampaignStatus status) {
         Campaign campaign = campaignRepository.findLockedById(id)
@@ -66,36 +72,71 @@ public class CampaignServices {
         if (!campaign.getOffer().getAdvertiserId().equals(advertiserId)) {
             throw new AccessDeniedException("You can only manage your own campaigns");   // → 403
         }
-
         if (status == CampaignStatus.ACTIVE) {
+            // une seule campagne active par offre : les autres passent en pause
             List<Campaign> current = campaignRepository.findByOfferIdAndStatus(campaign.getOffer().getId(), CampaignStatus.ACTIVE);
-            current.stream().filter(c -> !Objects.equals(c.getId(), id)).forEach(c -> c.transitionTo(CampaignStatus.PAUSED));
+            for (Campaign other : current) {
+                if (!Objects.equals(other.getId(), id)) {
+                    other.transitionTo(CampaignStatus.PAUSED);
+                    publishStatus(other);
+                }
+            }
             campaignRepository.flush();
         }
-        campaign.transitionTo(status);
+        try {
+            campaign.transitionTo(status);
+        } catch (ConflictException e) {
+            log.warn("Campaign {} transition to {} refused", id, status);
+            throw e;
+        }
+        publishStatus(campaign);
+        log.info("Campaign {} is now {}", id, status);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<CampaignResDto> getActive() {
-        return campaignRepository.findByStatus(CampaignStatus.ACTIVE).stream().map(this::toDto).toList();
+        return mapper.toCampaignDtos(campaignRepository.findByStatus(CampaignStatus.ACTIVE));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<CampaignResDto> getByStatus(CampaignStatus status) {
-        return campaignRepository.findByStatus(status).stream().map(this::toDto).toList();
+        return mapper.toCampaignDtos(campaignRepository.findByStatus(status));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<CampaignResDto> getByOffer(Long offerId) {
-        return campaignRepository.findByOfferIdAndStatus(offerId, CampaignStatus.ACTIVE).stream().map(this::toDto).toList();
+        return mapper.toCampaignDtos(campaignRepository.findByOfferIdAndStatus(offerId, CampaignStatus.ACTIVE));
     }
 
+    // US8 : advertiser suspendu -> ses campagnes actives passent en pause
+    @Override
     @Transactional
     public void pauseActiveForAdvertiser(Long advertiserId) {
-        campaignRepository.findByOfferAdvertiserIdAndStatus(advertiserId, CampaignStatus.ACTIVE).forEach(Campaign::pauseForAdvertiserSuspension);
+        for (Campaign campaign : campaignRepository.findByOfferAdvertiserIdAndStatus(advertiserId, CampaignStatus.ACTIVE)) {
+            if (campaign.pauseIfActive()) {
+                publishStatus(campaign);
+            }
+        }
+        log.info("Active campaigns of advertiser {} paused after suspension", advertiserId);
     }
 
-    private CampaignResDto toDto(Campaign c) {
-        return new CampaignResDto(c.getId(), c.getOffer().getId(), c.getName(), c.getStartDate(), c.getEndDate(), c.getBudget(), c.getPayoutModel(), c.getPayoutValue(), c.getStatus());
+    // US8 : budget épuisé -> la campagne passe en PAUSED
+    @Override
+    @Transactional
+    public void pauseForExhaustedBudget(Long campaignId) {
+        campaignRepository.findLockedById(campaignId).ifPresent(campaign -> {
+            if (campaign.pauseIfActive()) {
+                publishStatus(campaign);
+                log.info("Campaign {} paused: budget exhausted", campaignId);
+            }
+        });
+    }
+
+    // US8 : affiliate écoute cet événement pour activer / désactiver les liens
+    private void publishStatus(Campaign campaign) {
+        eventPublisher.publishEvent(new CampaignStatusChanged(campaign.getId(), campaign.getStatus().name()));
     }
 }
