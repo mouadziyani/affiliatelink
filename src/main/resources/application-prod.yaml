@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${DB_PASSWORD}
+
+logging:
+  level:
+    root: WARN
+    ma.youcode.affiliatelink: INFO
