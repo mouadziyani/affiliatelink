@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class IpHasherTest {
 
-    private final IpHasher hasher = new IpHasher("secret");
+    private final IpHasher hasher = new IpHasher(AffiliateTestData.properties("secret"));
 
     @Test
     void hash_sameIp_givesSameHashAndNeverTheIp() {
@@ -18,6 +18,6 @@ class IpHasherTest {
     @Test
     void hash_differentIpOrSecret_givesDifferentHash() {
         assertThat(hasher.hash("1.2.3.4")).isNotEqualTo(hasher.hash("5.6.7.8"));
-        assertThat(hasher.hash("1.2.3.4")).isNotEqualTo(new IpHasher("other").hash("1.2.3.4"));
+        assertThat(hasher.hash("1.2.3.4")).isNotEqualTo(new IpHasher(AffiliateTestData.properties("other")).hash("1.2.3.4"));
     }
 }
