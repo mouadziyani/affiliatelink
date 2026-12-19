@@ -2,7 +2,7 @@ package ma.youcode.affiliatelink.affiliate.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import ma.youcode.affiliatelink.affiliate.service.TrackingService;
+import ma.youcode.affiliatelink.affiliate.service.inter.TrackingService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
