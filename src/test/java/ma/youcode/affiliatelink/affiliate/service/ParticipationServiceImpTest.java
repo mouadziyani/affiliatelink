@@ -40,11 +40,11 @@ class ParticipationServiceImpTest {
 
     private ParticipationServiceImp service;
 
-    // le constructeur prend aussi l'URL de base des liens (@Value) : on le crée à la main
+    // les règles métier viennent de AffiliateProperties : on crée le service à la main
     @BeforeEach
     void setUp() {
         service = new ParticipationServiceImp(participationRepository, budgetRepository, profileApi, offerApi,
-                Mappers.getMapper(AffiliateMapper.class), "http://localhost:8080");
+                Mappers.getMapper(AffiliateMapper.class), AffiliateTestData.properties());
     }
 
     @Test
