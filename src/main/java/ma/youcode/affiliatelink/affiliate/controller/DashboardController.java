@@ -3,7 +3,7 @@ package ma.youcode.affiliatelink.affiliate.controller;
 import lombok.RequiredArgsConstructor;
 import ma.youcode.affiliatelink.affiliate.dto.response.CampaignStatsDto;
 import ma.youcode.affiliatelink.affiliate.dto.response.ParticipationStatsDto;
-import ma.youcode.affiliatelink.affiliate.service.DashboardService;
+import ma.youcode.affiliatelink.affiliate.service.inter.DashboardService;
 import ma.youcode.affiliatelink.security.CurrentUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
