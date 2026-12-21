@@ -34,3 +34,29 @@ logging:
   level:
     root: INFO
     ma.youcode.affiliatelink: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+      roles: ADMIN
+      group:
+        readiness:
+          include: readinessState, db
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: AffiliateLink
+    description: Plateforme d'affiliation entre marques (advertisers) et créateurs (publishers)
+    version: "@project.version@"
+    contact: contact@affiliatelink.ma
+    developer: Mouad Ziyani

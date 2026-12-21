@@ -10,6 +10,8 @@ import ma.youcode.affiliatelink.affiliate.service.inter.BudgetService;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
@@ -46,6 +48,9 @@ class CommissionServiceImpTest {
     private BudgetService budgetService;
     @Spy
     private AffiliateMapper mapper = Mappers.getMapper(AffiliateMapper.class);
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    @Spy
+    private AffiliateMetrics metrics = new AffiliateMetrics(registry);
 
     @InjectMocks
     private CommissionServiceImp service;
@@ -125,5 +130,48 @@ class CommissionServiceImpTest {
 
         assertThatThrownBy(() -> service.decide(SALMA, 9L, new DecisionReqDto(true, null)))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // ---------- métriques affiliate.commissions et affiliate.commissions.decisions ----------
+
+    @Test
+    void create_budgetReserved_isCountedWithItsModel() {
+        CampaignInfo campaign = campaign("CPA_FIXED", "50", "ACTIVE");
+        when(budgetService.reserve(campaign, new BigDecimal("50"))).thenReturn(true);
+
+        service.create(campaign, participation(true), new BigDecimal("50"), 5L, null);
+
+        assertThat(registry.counter("affiliate.commissions", "modele", "CPA").count()).isEqualTo(1);
+    }
+
+    @Test
+    void create_budgetExhausted_isNotCounted() {
+        CampaignInfo campaign = campaign("CPA_FIXED", "50", "ACTIVE");
+        when(budgetService.reserve(campaign, new BigDecimal("50"))).thenReturn(false);
+
+        service.create(campaign, participation(true), new BigDecimal("50"), 5L, null);
+
+        assertThat(registry.counter("affiliate.commissions", "modele", "CPA").count()).isZero();
+    }
+
+    @Test
+    void decide_validateAndRefuse_areCountedSeparately() {
+        when(commissionRepository.findById(1L)).thenReturn(Optional.of(commission()));
+        when(commissionRepository.findById(2L)).thenReturn(Optional.of(commission()));
+
+        service.decide(SALMA, 1L, new DecisionReqDto(true, null));
+        service.decide(SALMA, 2L, new DecisionReqDto(false, "commande annulée"));
+
+        assertThat(registry.counter("affiliate.commissions.decisions", "decision", "validee").count()).isEqualTo(1);
+        assertThat(registry.counter("affiliate.commissions.decisions", "decision", "refusee").count()).isEqualTo(1);
+    }
+
+    @Test
+    void decide_otherAdvertiser_isNotCounted() {
+        when(commissionRepository.findById(1L)).thenReturn(Optional.of(commission()));
+
+        assertThatThrownBy(() -> service.decide(KARIM, 1L, new DecisionReqDto(true, null)))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThat(registry.counter("affiliate.commissions.decisions", "decision", "validee").count()).isZero();
     }
 }

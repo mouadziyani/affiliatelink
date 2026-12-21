@@ -1,5 +1,6 @@
 package ma.youcode.affiliatelink.affiliate.service;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import ma.youcode.affiliatelink.affiliate.dto.request.PostbackReqDto;
 import ma.youcode.affiliatelink.affiliate.dto.response.PostbackResult;
 import ma.youcode.affiliatelink.affiliate.entity.Click;
@@ -16,6 +17,7 @@ import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.offer.OfferApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
@@ -64,7 +66,8 @@ class ConversionServiceImpTest {
 
     @Spy
     private AffiliateProperties properties = AffiliateTestData.properties();
-
+    @Spy
+    AffiliateMetrics metrics = new AffiliateMetrics(new SimpleMeterRegistry());
     @InjectMocks
     private ConversionServiceImp service;
 

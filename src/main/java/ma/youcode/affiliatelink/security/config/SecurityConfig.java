@@ -48,38 +48,43 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // ---- public ----
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/r/**").permitAll()
+                                // ---- public ----
+                                .requestMatchers("/error").permitAll()
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/r/**").permitAll()
 
-                        // ---- admin ----
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/advertisers", "/api/publishers").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/advertisers", "/api/publishers").hasRole("ADMIN")
+                                // ---- admin ----
+                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.POST, "/api/advertisers", "/api/publishers").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.GET, "/api/advertisers", "/api/publishers").hasRole("ADMIN")
 
-                        // ---- profils : un profil par id (la propriété est vérifiée par @PreAuthorize) ----
-                        .requestMatchers(HttpMethod.GET, "/api/advertisers/*").hasAnyRole("ADMIN", "ADVERTISER")
-                        .requestMatchers(HttpMethod.GET, "/api/publishers/*").hasAnyRole("ADMIN", "PUBLISHER")
+                                // ---- profils : un profil par id (la propriété est vérifiée par @PreAuthorize) ----
+                                .requestMatchers(HttpMethod.GET, "/api/advertisers/*").hasAnyRole("ADMIN", "ADVERTISER")
+                                .requestMatchers(HttpMethod.GET, "/api/publishers/*").hasAnyRole("ADMIN", "PUBLISHER")
 
-                        // ---- advertiser ----
-                        .requestMatchers(HttpMethod.POST, "/api/offres/**").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.PUT, "/api/offres/**").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/campaigns/**").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.POST, "/api/postbacks").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/commissions/**").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.GET, "/api/campaigns/stats", "/api/campaigns/*/stats").hasRole("ADVERTISER")
-                        .requestMatchers(HttpMethod.POST, "/api/tags").hasAnyRole("ADVERTISER", "ADMIN")
+                                // ---- advertiser ----
+                                .requestMatchers(HttpMethod.POST, "/api/offres/**").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.PUT, "/api/offres/**").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.PATCH, "/api/campaigns/**").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.POST, "/api/postbacks").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.PATCH, "/api/commissions/**").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.GET, "/api/campaigns/stats", "/api/campaigns/*/stats").hasRole("ADVERTISER")
+                                .requestMatchers(HttpMethod.POST, "/api/tags").hasAnyRole("ADVERTISER", "ADMIN")
 
-                        // ---- publisher ----
-                        .requestMatchers(HttpMethod.POST, "/api/campaigns/*/participations").hasRole("PUBLISHER")
-                        .requestMatchers(HttpMethod.GET, "/api/participations/stats").hasRole("PUBLISHER")
+                                // ---- publisher ----
+                                .requestMatchers(HttpMethod.POST, "/api/campaigns/*/participations").hasRole("PUBLISHER")
+                                .requestMatchers(HttpMethod.GET, "/api/participations/stats").hasRole("PUBLISHER")
 
-                        // ---- publisher + advertiser ----
-                        .requestMatchers(HttpMethod.GET, "/api/commissions").hasAnyRole("PUBLISHER", "ADVERTISER")
+                                // ---- publisher + advertiser ----
+                                .requestMatchers(HttpMethod.GET, "/api/commissions").hasAnyRole("PUBLISHER", "ADVERTISER")
 
-                        // ---- tout le reste : connecté avec un access token valide ----
-                        .anyRequest().authenticated()
+                                // Actuator : les sondes health sont publiques (Docker, Kubernetes),
+                                // le reste est réservé à l'admin
+                                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                                .requestMatchers("/actuator/**").hasRole("ADMIN")
+
+                                // ---- tout le reste : connecté avec un access token valide ----
+                                .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.authenticationManager(authenticationManager))

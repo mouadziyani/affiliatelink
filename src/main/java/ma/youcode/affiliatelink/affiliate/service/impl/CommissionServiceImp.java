@@ -14,6 +14,7 @@ import ma.youcode.affiliatelink.affiliate.service.inter.CommissionService;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class CommissionServiceImp implements CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
     private final AffiliateMapper mapper;
+    private final AffiliateMetrics metrics;
 
     // US4 : crée une commission EN_ATTENTE. Renvoie false si le budget est épuisé.
     @Override
@@ -47,6 +49,9 @@ public class CommissionServiceImp implements CommissionService {
         commission.setClickId(clickId);
         commission.setAmount(amount);
         commissionRepository.save(commission);
+
+        // métrique affiliate.commissions, tag modele : CPC, CPL ou CPA
+        metrics.commission(campaign.payoutModel());
         log.info("Commission created on campaign {} for participation {}", campaign.id(), participation.getId());
         return true;
     }
@@ -75,6 +80,7 @@ public class CommissionServiceImp implements CommissionService {
         if (request.validate()) {
             // 4. validation
             commission.setStatus(CommissionStatus.VALIDEE);
+            metrics.commissionDecision("validee");
         } else {
             // 5. refus : motif obligatoire, et l'argent revient au budget
             if (request.reason() == null || request.reason().isBlank()) {
@@ -83,6 +89,7 @@ public class CommissionServiceImp implements CommissionService {
             commission.setStatus(CommissionStatus.REFUSEE);
             commission.setReason(request.reason());
             budgetService.release(commission.getCampaignId(), commission.getAmount());
+            metrics.commissionDecision("refusee");
         }
         log.info("Commission {} is now {}", commissionId, commission.getStatus());
         return mapper.toDto(commission);

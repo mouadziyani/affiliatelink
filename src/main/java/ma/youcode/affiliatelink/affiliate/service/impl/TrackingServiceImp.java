@@ -13,6 +13,7 @@ import ma.youcode.affiliatelink.affiliate.service.inter.TrackingService;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.offer.OfferApi;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ public class TrackingServiceImp implements TrackingService {
     private final IpHasher ipHasher;
     private final CommissionService commissionService;
     private final AffiliateProperties properties;
+    private final AffiliateMetrics metrics;
 
     // enregistre le clic et renvoie l'URL de la marque
     @Override
@@ -56,6 +58,9 @@ public class TrackingServiceImp implements TrackingService {
         click.setIpHash(ipHash);
         click.setBillable(!alreadyBilled);
         Click saved = clickRepository.save(click);
+
+        // métrique affiliate.clics, avec le tag facturable true / false
+        metrics.click(saved.isBillable());
 
         // CPC : chaque clic facturable crée une commission
         if (saved.isBillable() && campaign.payoutModel().equals("CPC")) {

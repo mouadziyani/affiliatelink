@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.shared.exception.TooManyRequestsException;
 import org.springframework.stereotype.Component;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,12 +18,14 @@ public class PostbackRateLimiter {
     private static final long ONE_MINUTE = 60_000;
 
     private final int limitPerMinute;
+    private final AffiliateMetrics metrics;
 
     // advertiserId -> sa fenêtre en cours
     private final Map<Long, Window> windows = new HashMap<>();
 
-    public PostbackRateLimiter(AffiliateProperties properties) {
+    public PostbackRateLimiter(AffiliateProperties properties, AffiliateMetrics metrics) {
         this.limitPerMinute = properties.postbackRateLimitPerMinute();
+        this.metrics = metrics;
     }
 
     // une fenêtre = l'heure de début + le nombre de déclarations depuis ce début
@@ -46,6 +49,7 @@ public class PostbackRateLimiter {
             long secondsLeft = (ONE_MINUTE - (now - window.start())) / 1000 + 1;
             log.warn("Postback rate limit reached for advertiser {} ({} per minute), retry in {} s",
                     advertiserId, limitPerMinute, secondsLeft);
+            metrics.postbackLimited();
             throw new TooManyRequestsException("Too many postbacks, retry later", secondsLeft);
         }
     }

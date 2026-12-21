@@ -9,6 +9,8 @@ import ma.youcode.affiliatelink.affiliate.service.inter.CommissionService;
 import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.offer.OfferApi;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -48,6 +50,9 @@ class TrackingServiceImpTest {
     private CommissionService commissionService;
     @Spy
     private AffiliateProperties properties = AffiliateTestData.properties();
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    @Spy
+    private AffiliateMetrics metrics = new AffiliateMetrics(registry);
 
     @InjectMocks
     private TrackingServiceImp service;
@@ -118,5 +123,27 @@ class TrackingServiceImpTest {
         when(offerApi.getCampaign(3L)).thenReturn(campaign("CPC", "2", "PAUSED"));
 
         assertThatThrownBy(() -> service.click("code-123", "1.2.3.4")).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // ---------- métrique affiliate.clics ----------
+
+    @Test
+    void click_firstClick_isCountedAsBillable() {
+        linkFound(campaign("CPC", "2", "ACTIVE"), false);
+
+        service.click("code-123", "1.2.3.4");
+
+        assertThat(registry.counter("affiliate.clics", "facturable", "true").count()).isEqualTo(1);
+        assertThat(registry.counter("affiliate.clics", "facturable", "false").count()).isZero();
+    }
+
+    @Test
+    void click_sameIpWithin10Minutes_isCountedAsNotBillable() {
+        linkFound(campaign("CPC", "2", "ACTIVE"), true);
+
+        service.click("code-123", "1.2.3.4");
+
+        assertThat(registry.counter("affiliate.clics", "facturable", "false").count()).isEqualTo(1);
+        assertThat(registry.counter("affiliate.clics", "facturable", "true").count()).isZero();
     }
 }

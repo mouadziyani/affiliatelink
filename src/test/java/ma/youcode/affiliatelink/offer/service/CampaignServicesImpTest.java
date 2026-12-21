@@ -13,6 +13,8 @@ import ma.youcode.affiliatelink.offer.service.impl.CampaignServicesImp;
 import ma.youcode.affiliatelink.profile.AdvertiserApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
@@ -52,6 +54,9 @@ class CampaignServicesImpTest {
     private ApplicationEventPublisher eventPublisher;
     @Spy
     private OfferMapper mapper = Mappers.getMapper(OfferMapper.class);
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    @Spy
+    private AffiliateMetrics metrics = new AffiliateMetrics(registry);
 
     @InjectMocks
     private CampaignServicesImp service;
@@ -204,5 +209,43 @@ class CampaignServicesImpTest {
 
         assertThat(draft.getStatus()).isEqualTo(CampaignStatus.DRAFT);
         verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    // ---------- métrique affiliate.campagnes.pauses ----------
+
+    @Test
+    void pauseActiveForAdvertiser_isCountedAsAdvertiserSuspended() {
+        Campaign first = campaign(offer(1L, SALMA));
+        first.transitionTo(CampaignStatus.ACTIVE);
+        Campaign second = campaign(offer(2L, SALMA));
+        second.transitionTo(CampaignStatus.ACTIVE);
+        when(campaignRepository.findByOfferAdvertiserIdAndStatus(SALMA, CampaignStatus.ACTIVE))
+                .thenReturn(List.of(first, second));
+
+        service.pauseActiveForAdvertiser(SALMA);
+
+        assertThat(registry.counter("affiliate.campagnes.pauses", "cause", "advertiser_suspendu").count())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void pauseForExhaustedBudget_isCountedAsBudgetEpuise() {
+        Campaign active = campaign(offer(1L, SALMA));
+        active.transitionTo(CampaignStatus.ACTIVE);
+        when(campaignRepository.findLockedById(5L)).thenReturn(Optional.of(active));
+
+        service.pauseForExhaustedBudget(5L);
+
+        assertThat(registry.counter("affiliate.campagnes.pauses", "cause", "budget_epuise").count()).isEqualTo(1);
+    }
+
+    @Test
+    void pauseForExhaustedBudget_campaignNotActive_isNotCounted() {
+        Campaign draft = campaign(offer(1L, SALMA));
+        when(campaignRepository.findLockedById(5L)).thenReturn(Optional.of(draft));
+
+        service.pauseForExhaustedBudget(5L);
+
+        assertThat(registry.counter("affiliate.campagnes.pauses", "cause", "budget_epuise").count()).isZero();
     }
 }
