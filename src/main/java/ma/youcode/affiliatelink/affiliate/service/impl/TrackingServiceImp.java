@@ -16,6 +16,7 @@ import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
 import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import io.micrometer.observation.annotation.Observed;
 
 import java.time.LocalDateTime;
 
@@ -35,6 +36,7 @@ public class TrackingServiceImp implements TrackingService {
     // enregistre le clic et renvoie l'URL de la marque
     @Override
     @Transactional
+    @Observed(name = "affiliate.click", contextualName = "enregistrer-clic")
     public String click(String code, String ip) {
         Participation participation = participationRepository.findByCode(code)
                 .orElseThrow(() -> new ResourceNotFoundException("Link not found"));

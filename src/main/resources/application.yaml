@@ -36,10 +36,11 @@ logging:
     ma.youcode.affiliatelink: INFO
 
 management:
+  # Actuator : seulement health, info et metrics sont exposés sur HTTP
   endpoints:
     web:
       exposure:
-        include: health, info,metrics
+        include: health, info, metrics
   endpoint:
     health:
       probes:
@@ -52,6 +53,34 @@ management:
   info:
     env:
       enabled: true
+
+  # Traces : 1.0 = toutes les requêtes sont tracées (0.1 par défaut)
+  tracing:
+    sampling:
+      probability: 1.0
+
+  # active @Observed (span "declarer-postback", "enregistrer-clic")
+  observations:
+    annotations:
+      enabled: true
+
+  # OpenTelemetry : traces et logs envoyés en OTLP (grafana/otel-lgtm en local)
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+
+  # métriques (dont les 6 métriques métier) envoyées en OTLP toutes les 10 secondes
+  otlp:
+    metrics:
+      export:
+        url: ${OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: 10s
 
 info:
   app:
