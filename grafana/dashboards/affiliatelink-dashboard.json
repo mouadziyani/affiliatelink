@@ -1,0 +1,126 @@
+{
+  "title": "AffiliateLink - Activité",
+  "uid": "affiliatelink",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "tags": ["affiliatelink"],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Clics par minute (facturables / non facturables)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (facturable) (increase({__name__=~\"affiliate_clics(_total)?\"}[1m]))",
+          "legendFormat": "facturable={{facturable}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Postbacks par minute, par résultat",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (resultat) (increase({__name__=~\"affiliate_postbacks.*_count\"}[1m]))",
+          "legendFormat": "{{resultat}}"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Postbacks refusés par raison (sur la période)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "options": { "orientation": "horizontal", "xField": "raison" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (raison) (increase({__name__=~\"affiliate_postbacks.*_count\", resultat=\"refuse\"}[$__range]))",
+          "legendFormat": "{{raison}}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Durée moyenne de traitement d'un postback",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate({__name__=~\"affiliate_postbacks.*_sum\"}[5m])) / sum(rate({__name__=~\"affiliate_postbacks.*_count\"}[5m]))",
+          "legendFormat": "durée moyenne"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Postbacks bloqués (429)",
+      "gridPos": { "x": 0, "y": 16, "w": 6, "h": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase({__name__=~\"affiliate_postbacks_limites(_total)?\"}[$__range]))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Campagnes mises en pause automatiquement",
+      "gridPos": { "x": 6, "y": 16, "w": 6, "h": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (cause) (increase({__name__=~\"affiliate_campagnes_pauses(_total)?\"}[$__range]))",
+          "legendFormat": "{{cause}}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Commissions créées par modèle",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (modele) (increase({__name__=~\"affiliate_commissions(_total)?\"}[1m]))",
+          "legendFormat": "{{modele}}"
+        }
+      ]
+    },
+    {
+      "type": "piechart",
+      "title": "Décisions des marques sur les commissions",
+      "gridPos": { "x": 0, "y": 22, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (decision) (increase({__name__=~\"affiliate_commissions_decisions(_total)?\"}[$__range]))",
+          "legendFormat": "{{decision}}",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Requêtes HTTP par seconde (métriques techniques de Spring Boot)",
+      "gridPos": { "x": 12, "y": 22, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (uri) (rate({__name__=~\"http_server_requests.*_count\"}[1m]))",
+          "legendFormat": "{{uri}}"
+        }
+      ]
+    }
+  ]
+}
