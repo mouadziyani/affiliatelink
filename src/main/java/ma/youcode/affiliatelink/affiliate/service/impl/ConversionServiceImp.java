@@ -24,6 +24,7 @@ import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import io.micrometer.observation.annotation.Observed;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -49,6 +50,7 @@ public class ConversionServiceImp implements ConversionService {
     // Jamais de numéro de commande, d'email ou d'IP dans les logs : seulement des identifiants techniques.
     @Override
     @Transactional
+    @Observed(name = "affiliate.postback.declare", contextualName = "declarer-postback")
     public PostbackResult declare(Long advertiserId, PostbackReqDto request) {
         // démarre le chronomètre : la durée est enregistrée à chaque sortie
         Timer.Sample sample = metrics.startPostback();
