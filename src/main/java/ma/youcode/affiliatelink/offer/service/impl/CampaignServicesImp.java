@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,6 +35,7 @@ public class CampaignServicesImp implements CampaignService {
     private final AdvertiserApi advertiserApi;
     private final ApplicationEventPublisher eventPublisher;
     private final OfferMapper mapper;
+    private final AffiliateMetrics metrics;
 
     @Override
     @Transactional
@@ -116,8 +118,12 @@ public class CampaignServicesImp implements CampaignService {
     @Transactional
     public void pauseActiveForAdvertiser(Long advertiserId) {
         for (Campaign campaign : campaignRepository.findByOfferAdvertiserIdAndStatus(advertiserId, CampaignStatus.ACTIVE)) {
+            int paused = 0;
             if (campaign.pauseIfActive()) {
                 publishStatus(campaign);
+            }
+            if (paused > 0) {
+                metrics.campaignsPaused("advertiser_suspendu", paused);
             }
         }
         log.info("Active campaigns of advertiser {} paused after suspension", advertiserId);
@@ -130,6 +136,7 @@ public class CampaignServicesImp implements CampaignService {
         campaignRepository.findLockedById(campaignId).ifPresent(campaign -> {
             if (campaign.pauseIfActive()) {
                 publishStatus(campaign);
+                metrics.campaignsPaused("budget_epuise", 1);
                 log.info("Campaign {} paused: budget exhausted", campaignId);
             }
         });
