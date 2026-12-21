@@ -1,5 +1,6 @@
 package ma.youcode.affiliatelink.affiliate.service.impl;
 
+import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
@@ -19,6 +20,7 @@ import ma.youcode.affiliatelink.offer.CampaignInfo;
 import ma.youcode.affiliatelink.offer.OfferApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,13 +42,16 @@ public class ConversionServiceImp implements ConversionService {
     private final CommissionService commissionService;
     private final AffiliateMapper mapper;
     private final AffiliateProperties properties;
+    private final AffiliateMetrics metrics;
 
     // la marque déclare une vente ou une inscription.
-    // Chaque refus est loggé avec sa raison : on comprend pourquoi une vente n'apparaît pas sans lire le code.
+    // Chaque refus est loggé avec sa raison et compté dans la métrique affiliate.postbacks.
     // Jamais de numéro de commande, d'email ou d'IP dans les logs : seulement des identifiants techniques.
     @Override
     @Transactional
     public PostbackResult declare(Long advertiserId, PostbackReqDto request) {
+        // démarre le chronomètre : la durée est enregistrée à chaque sortie
+        Timer.Sample sample = metrics.startPostback();
 
         // 1. idempotence en premier : déjà reçue -> 200, rien n'est créé
         Optional<Conversion> existing =
@@ -54,6 +59,7 @@ public class ConversionServiceImp implements ConversionService {
         if (existing.isPresent()) {
             log.info("Postback ignored (DOUBLON): conversion {} already exists for advertiser {}",
                     existing.get().getId(), advertiserId);
+            metrics.postback(sample, "doublon", "AUCUNE");
             return new PostbackResult(mapper.toDto(existing.get()), false);
         }
 
@@ -61,6 +67,7 @@ public class ConversionServiceImp implements ConversionService {
         Optional<Click> foundClick = clickRepository.findById(request.clickId());
         if (foundClick.isEmpty()) {
             log.warn("Postback refused (CLIC_INCONNU): unknown click for advertiser {}", advertiserId);
+            metrics.postback(sample, "refuse", "CLIC_INCONNU");
             throw new ResourceNotFoundException("Click not found");
         }
         Click click = foundClick.get();
@@ -72,6 +79,7 @@ public class ConversionServiceImp implements ConversionService {
         if (!campaign.advertiserId().equals(advertiserId)) {
             log.warn("Postback refused (AUTRE_MARQUE): advertiser {} declared on campaign {}",
                     advertiserId, campaign.id());
+            metrics.postback(sample, "refuse", "AUTRE_MARQUE");
             throw new AccessDeniedException("Not your campaign");
         }
 
@@ -79,6 +87,7 @@ public class ConversionServiceImp implements ConversionService {
         if (click.getCreatedAt().isBefore(LocalDateTime.now().minus(properties.attributionWindow()))) {
             log.warn("Postback refused (FENETRE_DEPASSEE): click {} is older than {} on campaign {}",
                     click.getId(), properties.attributionWindow(), campaign.id());
+            metrics.postback(sample, "refuse", "FENETRE_DEPASSEE");
             throw new ConflictException("Click is outside the attribution window");
         }
 
@@ -86,6 +95,7 @@ public class ConversionServiceImp implements ConversionService {
         if (!typeMatchesModel(request.type(), campaign.payoutModel())) {
             log.warn("Postback refused (TYPE_INCOMPATIBLE): type {} on a {} campaign {}",
                     request.type(), campaign.payoutModel(), campaign.id());
+            metrics.postback(sample, "refuse", "TYPE_INCOMPATIBLE");
             throw new ConflictException("Type does not match the campaign payout model");
         }
 
@@ -104,12 +114,16 @@ public class ConversionServiceImp implements ConversionService {
         boolean created = commissionService.create(campaign, participation, amount, saved.getId(), null);
         if (!created) {
             log.warn("Postback refused (BUDGET_EPUISE): campaign {} has no budget left", campaign.id());
+            metrics.postback(sample, "refuse", "BUDGET_EPUISE");
             throw new ConflictException("Campaign budget is exhausted");
         }
+
         log.info("Postback accepted: conversion {} on campaign {} (participation {})",
                 saved.getId(), campaign.id(), participation.getId());
+        metrics.postback(sample, "accepte", "AUCUNE");
         return new PostbackResult(mapper.toDto(saved), true);
     }
+
     // CPL -> inscription, CPA -> vente, CPC -> aucune déclaration (on paie au clic)
     private boolean typeMatchesModel(ConversionType type, String payoutModel) {
         return switch (payoutModel) {
