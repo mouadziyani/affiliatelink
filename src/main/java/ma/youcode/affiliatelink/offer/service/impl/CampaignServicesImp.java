@@ -16,11 +16,11 @@ import ma.youcode.affiliatelink.offer.service.inter.CampaignService;
 import ma.youcode.affiliatelink.profile.AdvertiserApi;
 import ma.youcode.affiliatelink.shared.exception.ConflictException;
 import ma.youcode.affiliatelink.shared.exception.ResourceNotFoundException;
+import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -117,16 +117,18 @@ public class CampaignServicesImp implements CampaignService {
     @Override
     @Transactional
     public void pauseActiveForAdvertiser(Long advertiserId) {
+        int paused = 0;
         for (Campaign campaign : campaignRepository.findByOfferAdvertiserIdAndStatus(advertiserId, CampaignStatus.ACTIVE)) {
-            int paused = 0;
             if (campaign.pauseIfActive()) {
                 publishStatus(campaign);
-            }
-            if (paused > 0) {
-                metrics.campaignsPaused("advertiser_suspendu", paused);
+                paused++;
             }
         }
-        log.info("Active campaigns of advertiser {} paused after suspension", advertiserId);
+        // métrique affiliate.campagnes.pauses, cause advertiser_suspendu (une seule fois, avec le total)
+        if (paused > 0) {
+            metrics.campaignsPaused("advertiser_suspendu", paused);
+        }
+        log.info("{} active campaign(s) of advertiser {} paused after suspension", paused, advertiserId);
     }
 
     // US8 : budget épuisé -> la campagne passe en PAUSED
