@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- la configuration par défaut de Spring Boot : console et fichier,
+         avec les logs structurés (ecs) définis dans les profils -->
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <!-- envoie chaque log en OTLP, avec le traceId et le spanId de la requête en cours -->
+    <appender name="OTEL" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender"/>
+
+    <!-- on ajoute OTEL aux appenders de base.xml (CONSOLE et FILE restent) -->
+    <root>
+        <appender-ref ref="OTEL"/>
+    </root>
+</configuration>
