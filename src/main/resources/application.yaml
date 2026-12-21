@@ -39,7 +39,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info
+        include: health, info,metrics
   endpoint:
     health:
       probes:
@@ -57,6 +57,6 @@ info:
   app:
     name: AffiliateLink
     description: Plateforme d'affiliation entre marques (advertisers) et créateurs (publishers)
-    version: "version1"
+    version: "@project.version@"
     contact: contact@affiliatelink.ma
     developer: Mouad Ziyani
