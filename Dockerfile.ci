@@ -1,0 +1,10 @@
+# Image construite par Jenkins à partir du JAR déjà compilé et testé dans le pipeline
+# (pas de second build Maven). Pour construire depuis le code source : Dockerfile.
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+# l'application ne tourne pas en root
+RUN useradd --system --no-create-home app
+COPY target/*.jar app.jar
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

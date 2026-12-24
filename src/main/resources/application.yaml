@@ -1,21 +1,18 @@
 spring:
   application:
     name: affiliatelink
-
-  datasource:
-    url: jdbc:postgresql://localhost:5432/affiliatelink
-    username: ${POSTGRES_USER}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
+  profiles:
+    default: dev
 
   flyway:
     enabled: true
     locations: classpath:db/migration
 
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
 
 jwt:
   secret: ${JWT_SECRET}
@@ -25,3 +22,70 @@ jwt:
 admin:
   email: ${ADMIN_EMAIL}
   password: ${ADMIN_PASSWORD}
+
+affiliate:
+  link-base-url: ${AFFILIATE_LINK_BASE_URL}
+  ip-hash-secret: ${IP_HASH_SECRET}
+  attribution-window: 30d
+  billable-click-interval: 10m
+  postback-rate-limit-per-minute: 60
+
+logging:
+  level:
+    root: INFO
+    ma.youcode.affiliatelink: INFO
+
+management:
+  # Actuator : seulement health, info et metrics sont exposés sur HTTP
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+      roles: ADMIN
+      group:
+        readiness:
+          include: readinessState, db
+  info:
+    env:
+      enabled: true
+
+  # Traces : 1.0 = toutes les requêtes sont tracées (0.1 par défaut)
+  tracing:
+    sampling:
+      probability: 1.0
+
+  # active @Observed (span "declarer-postback", "enregistrer-clic")
+  observations:
+    annotations:
+      enabled: true
+
+  # OpenTelemetry : traces et logs envoyés en OTLP (grafana/otel-lgtm en local)
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+
+  # métriques (dont les 6 métriques métier) envoyées en OTLP toutes les 10 secondes
+  otlp:
+    metrics:
+      export:
+        url: ${OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: 10s
+
+info:
+  app:
+    name: AffiliateLink
+    description: Plateforme d'affiliation entre marques (advertisers) et créateurs (publishers)
+    version: "@project.version@"
+    contact: contact@affiliatelink.ma
+    developer: Mouad Ziyani

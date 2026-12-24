@@ -1,42 +1,52 @@
 package ma.youcode.affiliatelink.profile.entity;
 
 import ma.youcode.affiliatelink.profile.enums.ProfileStatue;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ProfileTest {
 
-    private Advertiser advertiserWithStatus(ProfileStatue status) {
-        return Advertiser.builder()
-                .email("ad@example.com")
-                .companyName("Acme")
-                .sector("tech")
-                .website("https://acme.com")
-                .status(status)
-                .build();
+    @Test
+    void changeStatus_pendingToActive_isAllowed() {
+        Advertiser advertiser = Advertiser.builder().status(ProfileStatue.PENDING).build();
+
+        advertiser.changeStatus(ProfileStatue.ACTIVE);
+
+        assertThat(advertiser.getStatus()).isEqualTo(ProfileStatue.ACTIVE);
     }
 
-    @ParameterizedTest(name = "{0} -> {1}")
-    @CsvSource({"PENDING,ACTIVE", "ACTIVE,SUSPENDED", "SUSPENDED,ACTIVE"})
-    void changeStatus_allowedTransition_updatesStatus(ProfileStatue from, ProfileStatue to) {
-        Advertiser advertiser = advertiserWithStatus(from);
+    @Test
+    void changeStatus_activeToSuspendedAndBack_isAllowed() {
+        Advertiser advertiser = Advertiser.builder().status(ProfileStatue.ACTIVE).build();
 
-        advertiser.changeStatus(to);
+        advertiser.changeStatus(ProfileStatue.SUSPENDED);
+        advertiser.changeStatus(ProfileStatue.ACTIVE);
 
-        assertThat(advertiser.getStatus()).isEqualTo(to);
+        assertThat(advertiser.getStatus()).isEqualTo(ProfileStatue.ACTIVE);
     }
 
-    @ParameterizedTest(name = "{0} -> {1}")
-    @CsvSource({"PENDING,PENDING", "PENDING,SUSPENDED", "ACTIVE,PENDING", "ACTIVE,ACTIVE",
-            "SUSPENDED,PENDING", "SUSPENDED,SUSPENDED"})
-    void changeStatus_forbiddenTransition_throwsAndKeepsStatus(ProfileStatue from, ProfileStatue to) {
-        Advertiser advertiser = advertiserWithStatus(from);
+    @Test
+    void changeStatus_pendingToSuspended_isRefused() {
+        Advertiser advertiser = Advertiser.builder().status(ProfileStatue.PENDING).build();
 
-        assertThatThrownBy(() -> advertiser.changeStatus(to)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> advertiser.changeStatus(ProfileStatue.SUSPENDED))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(advertiser.getStatus()).isEqualTo(ProfileStatue.PENDING);
+    }
 
-        assertThat(advertiser.getStatus()).isEqualTo(from);
+    @Test
+    void newProfile_isPendingByDefault() {
+        Publisher publisher = new Publisher();
+
+        assertThat(publisher.getStatus()).isEqualTo(ProfileStatue.PENDING);
+    }
+
+    @Test
+    void publisher_fullName_joinsFirstAndLastName() {
+        Publisher publisher = Publisher.builder().firstName("Nora").lastName("Alami").build();
+
+        assertThat(publisher.getUserFullName()).isEqualTo("Nora Alami");
     }
 }

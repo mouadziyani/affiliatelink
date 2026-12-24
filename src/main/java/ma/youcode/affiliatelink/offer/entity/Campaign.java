@@ -53,7 +53,13 @@ public class Campaign {
         status = next;
     }
 
-    public void pauseForAdvertiserSuspension() {
-        if (status == CampaignStatus.ACTIVE) status = CampaignStatus.PAUSED;
+    // met en pause seulement si la campagne est active. Renvoie true si le statut a changé.
+    public boolean pauseIfActive() {
+        if (status != CampaignStatus.ACTIVE) return false;
+        status = CampaignStatus.PAUSED;
+        return true;
     }
-}
+
+    public void pauseForAdvertiserSuspension() {
+        pauseIfActive();
+    }}

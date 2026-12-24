@@ -3,7 +3,7 @@ package ma.youcode.affiliatelink.profile.controller;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import ma.youcode.affiliatelink.profile.dto.request.ProfileReqDto;
-import ma.youcode.affiliatelink.profile.service.ProfileServices;
+import ma.youcode.affiliatelink.profile.service.inter.ProfileService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,16 +11,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/admin/profiles")
 @AllArgsConstructor
 public class AdminProfileController {
-    private final ProfileServices profileServices;
+    private final ProfileService profileService;
 
     @GetMapping
     public ResponseEntity<?> getAllProfiles(){
-        return ResponseEntity.ok(profileServices.getAll());
+        return ResponseEntity.ok(profileService.getAll());
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<?> updateStatues(@PathVariable Long id , @Valid @RequestBody ProfileReqDto dto){
-        profileServices.update(id , dto);
+        profileService.update(id , dto);
         return ResponseEntity.noContent().build();
     }
 }

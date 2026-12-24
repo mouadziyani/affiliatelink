@@ -1,0 +1,9 @@
+target/
+!target/*.jar
+logs/
+.env
+.git/
+.idea/
+.vscode/
+.sonar/
+docs/

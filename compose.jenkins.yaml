@@ -1,0 +1,18 @@
+# docker compose -f compose.jenkins.yaml up -d --build
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    # root seulement en local : pour utiliser le Docker de la machine (docker.sock)
+    user: root
+    ports:
+      - "8081:8080"   # interface Jenkins (8080 est déjà pris par l'application)
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # cache Maven : les dépendances ne sont téléchargées qu'une fois
+      - jenkins_m2:/root/.m2
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
+  jenkins_m2:

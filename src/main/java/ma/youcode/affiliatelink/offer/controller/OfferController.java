@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import ma.youcode.affiliatelink.offer.dto.request.OfferReqDto;
 import ma.youcode.affiliatelink.offer.dto.response.OfferResDto;
-import ma.youcode.affiliatelink.offer.service.OfferServices;
+import ma.youcode.affiliatelink.offer.service.inter.OfferService;
 import ma.youcode.affiliatelink.security.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +21,7 @@ import ma.youcode.affiliatelink.offer.enums.OfferNiche;
 @RequestMapping("/api/offres")
 @AllArgsConstructor
 public class OfferController {
-    private final OfferServices offerServices;
+    private final OfferService offerService;
 
     @GetMapping
     public Page<OfferResDto> search(
@@ -44,19 +44,19 @@ public class OfferController {
                 ? Sort.Direction.DESC : Sort.Direction.ASC;
         Sort sorting = Sort.by(direction, property);
         Pageable pageable = PageRequest.of(page, size, sorting);
-        return offerServices.search(niche, advertiserId, tag, keyword, pageable);
+        return offerService.search(niche, advertiserId, tag, keyword, pageable);
     }
 
     @PostMapping
     public ResponseEntity<OfferResDto> createOffer(@AuthenticationPrincipal CurrentUser user,
                                                    @Valid @RequestBody OfferReqDto dto) {
-        OfferResDto offer = offerServices.createOffer(user.profileId(), dto);
+        OfferResDto offer = offerService.createOffer(user.profileId(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(offer);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<OfferResDto> getOfferById(@PathVariable Long id) {
-        OfferResDto offer = offerServices.getOfferById(id);
+        OfferResDto offer = offerService.getOfferById(id);
         return ResponseEntity.ok(offer);
     }
 
@@ -64,7 +64,7 @@ public class OfferController {
     public ResponseEntity<OfferResDto> updateOffer(@PathVariable Long id,
                                                    @AuthenticationPrincipal CurrentUser user,
                                                    @Valid @RequestBody OfferReqDto dto) {
-        OfferResDto offer = offerServices.updateOffer(id, user.profileId(), dto);
+        OfferResDto offer = offerService.updateOffer(id, user.profileId(), dto);
         return ResponseEntity.ok(offer);
     }
 }
