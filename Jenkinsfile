@@ -34,9 +34,10 @@ pipeline {
         stage('Image Docker') {
             steps {
                 // tag = nom de la branche ("/" remplacé par "-") + numéro du build, ex : develop-12
+                // Dockerfile.ci : reprend le JAR testé à l'étape précédente
                 sh '''
                     TAG="$(echo "$BRANCH_NAME" | tr '/' '-')-$BUILD_NUMBER"
-                    docker build -t "$IMAGE:$TAG" .
+                    docker build -f Dockerfile.ci -t "$IMAGE:$TAG" .
                     echo "$TAG" > image-tag.txt
                 '''
             }
