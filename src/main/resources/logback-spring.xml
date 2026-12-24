@@ -1,14 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- la configuration par défaut de Spring Boot : console et fichier,
-         avec les logs structurés (ecs) définis dans les profils -->
-    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+    <!-- couleurs, formats et convertisseurs par défaut de Spring Boot -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
     <!-- envoie chaque log en OTLP, avec le traceId et le spanId de la requête en cours -->
     <appender name="OTEL" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender"/>
 
-    <!-- on ajoute OTEL aux appenders de base.xml (CONSOLE et FILE restent) -->
-    <root>
-        <appender-ref ref="OTEL"/>
-    </root>
+    <!-- prod : console en JSON (ECS), lisible par une machine -->
+    <springProfile name="prod">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+                <format>ecs</format>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="OTEL"/>
+        </root>
+    </springProfile>
+
+    <!-- dev et test : console lisible pour le développeur, fichier en JSON (même format qu'en prod) -->
+    <springProfile name="!prod">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+        <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+            <file>${LOG_FILE:-logs/affiliatelink.log}</file>
+            <encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+                <format>ecs</format>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="FILE"/>
+            <appender-ref ref="OTEL"/>
+        </root>
+    </springProfile>
 </configuration>

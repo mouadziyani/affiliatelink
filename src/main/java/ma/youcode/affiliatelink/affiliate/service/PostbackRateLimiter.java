@@ -3,8 +3,8 @@ package ma.youcode.affiliatelink.affiliate.service;
 import lombok.extern.slf4j.Slf4j;
 import ma.youcode.affiliatelink.affiliate.config.AffiliateProperties;
 import ma.youcode.affiliatelink.shared.exception.TooManyRequestsException;
-import org.springframework.stereotype.Component;
 import ma.youcode.affiliatelink.shared.metrics.AffiliateMetrics;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,7 +46,9 @@ public class PostbackRateLimiter {
         windows.put(advertiserId, window);
 
         if (window.count() > limitPerMinute) {
-            long secondsLeft = (ONE_MINUTE - (now - window.start())) / 1000 + 1;
+            // secondes restantes avant la fin de la fenêtre, arrondies au-dessus (entre 1 et 60)
+            long millisLeft = ONE_MINUTE - (now - window.start());
+            long secondsLeft = (millisLeft + 999) / 1000;
             log.warn("Postback rate limit reached for advertiser {} ({} per minute), retry in {} s",
                     advertiserId, limitPerMinute, secondsLeft);
             metrics.postbackLimited();
