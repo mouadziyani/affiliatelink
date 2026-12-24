@@ -1,0 +1,8 @@
+target/
+logs/
+.env
+.git/
+.idea/
+.vscode/
+.sonar/
+docs/

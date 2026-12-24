@@ -5,9 +5,7 @@ spring:
     password: ${DB_PASSWORD}
 
 logging:
-  structured:
-    format:
-      console: ecs
+  # le format JSON (ECS) de la console est défini dans logback-spring.xml
   level:
     root: WARN
     ma.youcode.affiliatelink: INFO

@@ -1,4 +1,6 @@
+# profil de développement (par défaut) : le PC du développeur
 spring:
+  # les secrets de dev sont dans .env, à la racine du projet (ignoré par git)
   config:
     import: optional:file:.env[.properties]
   datasource:
@@ -10,11 +12,10 @@ affiliate:
   link-base-url: http://localhost:8080
 
 logging:
+  # fichier utilisé par logback-spring.xml (console lisible, fichier en JSON ECS)
   file:
     name: logs/affiliatelink.log
-  structured:
-    format:
-      file: ecs
   level:
     ma.youcode.affiliatelink: DEBUG
+    # TRACE pour suivre la chaîne de filtres : SECURITY_LOG_LEVEL=TRACE
     org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
