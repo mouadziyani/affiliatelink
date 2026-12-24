@@ -1,5 +1,5 @@
-// CI: tests -> coverage -> Docker image -> registry.
-// If a stage fails, the next ones do not run.
+// CI : tests -> image Docker -> Docker Hub, à chaque push et sur chaque branche.
+// Si une étape échoue, les suivantes ne s'exécutent pas.
 pipeline {
     agent any
 
@@ -11,51 +11,49 @@ pipeline {
     }
 
     environment {
-        JAVA_HOME = '/opt/java17'
-        // Jenkins runs in a container: Testcontainers reaches MySQL through the host.
-        TESTCONTAINERS_HOST_OVERRIDE = 'host.docker.internal'
+        // profil test : valeurs factices, aucun secret ni base de données nécessaires
+        SPRING_PROFILES_ACTIVE = 'test'
+        IMAGE = 'moeuaed/affiliatelink'
     }
 
     stages {
-        stage('Tests') {
+        stage('Build et tests') {
             steps {
-                // -Dtest is needed because Maven skips the *IT classes by default.
-                sh 'sh ./mvnw -B clean verify "-Dtest=*Test,*Tests"'
+                sh 'chmod +x mvnw'
+                sh './mvnw -B clean verify'
             }
             post {
                 always {
                     junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true
-                    script {
-                        if (fileExists('target/site/jacoco/jacoco.xml')) {
-                            recordCoverage(tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']])
-                        }
-                    }
+                    // rapport de couverture JaCoCo (HTML), téléchargeable depuis la page du build
+                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
                 }
             }
         }
 
-        stage('Build image') {
+        stage('Image Docker') {
             steps {
-                sh 'docker build --platform linux/amd64 -t "affiliatelink:ci-$(git rev-parse --short=7 HEAD)" .'
+                // tag = nom de la branche ("/" remplacé par "-") + numéro du build, ex : develop-12
+                sh '''
+                    TAG="$(echo "$BRANCH_NAME" | tr '/' '-')-$BUILD_NUMBER"
+                    docker build -t "$IMAGE:$TAG" .
+                    echo "$TAG" > image-tag.txt
+                '''
             }
         }
 
-        stage('Push image') {
-            environment {
-                DOCKER_CONFIG = "${env.WORKSPACE_TMP}/docker"
-            }
+        stage('Publication Docker Hub') {
             steps {
+                // le token vient des credentials Jenkins, jamais du repository
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
-                        usernameVariable: 'HUB_USER', passwordVariable: 'HUB_TOKEN')]) {
+                        usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_TOKEN')]) {
                     sh '''
-                        TAG=$(git rev-parse --short=7 HEAD)
-                        IMAGE="$HUB_USER/affiliatelink"
-                        mkdir -p "$DOCKER_CONFIG"
-                        echo "$HUB_TOKEN" | docker login -u "$HUB_USER" --password-stdin
-                        docker tag "affiliatelink:ci-$TAG" "$IMAGE:$TAG"
+                        TAG="$(cat image-tag.txt)"
+                        echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
                         docker push "$IMAGE:$TAG"
+                        # latest = toujours la dernière version de main
                         if [ "$BRANCH_NAME" = "main" ]; then
-                            docker tag "affiliatelink:ci-$TAG" "$IMAGE:latest"
+                            docker tag "$IMAGE:$TAG" "$IMAGE:latest"
                             docker push "$IMAGE:latest"
                         fi
                     '''
