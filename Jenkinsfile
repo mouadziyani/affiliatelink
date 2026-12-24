@@ -22,7 +22,8 @@ pipeline {
             post {
                 always {
                     junit 'target/surefire-reports/*.xml'
-                    recordCoverage(tools: [[parser: 'JACOCO', pattern: 'target/site/jacoco/jacoco.xml']])
+                    // rapport de couverture JaCoCo (HTML), téléchargeable depuis la page du build
+                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
                 }
             }
         }
