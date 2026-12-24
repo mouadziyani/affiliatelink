@@ -1,7 +1,20 @@
-# Jenkins with what the pipeline needs: JDK 17, the Docker CLI and the plugins
+# Jenkins LTS (Java 21) + le client Docker + les plugins utilisés par le Jenkinsfile
 FROM jenkins/jenkins:lts-jdk21
+
 USER root
-COPY --from=eclipse-temurin:17-jdk /opt/java/openjdk /opt/java17
+# seulement le client Docker (pas le daemon), depuis l'image officielle
 COPY --from=docker:cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
-RUN jenkins-plugin-cli --plugins workflow-aggregator pipeline-stage-view git junit coverage credentials-binding timestamper
+
+USER jenkins
+# plugins installés au build de l'image : même Jenkins pour tout le monde
+RUN jenkins-plugin-cli --plugins \
+    credentials \
+    credentials-binding \
+    workflow-aggregator \
+    workflow-multibranch \
+    git \
+    github-branch-source \
+    junit \
+    timestamper \
+    pipeline-stage-view
