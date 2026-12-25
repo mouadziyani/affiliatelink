@@ -1,5 +1,5 @@
 // CI/CD : tests -> image Docker -> Docker Hub, à chaque push et sur chaque branche ;
-// sur main seulement : déploiement de l'image publiée puis vérification de santé.
+// sur main seulement : déploiement du JAR testé sur le serveur (SSH) puis vérification de santé.
 // Si une étape échoue, les suivantes ne s'exécutent pas.
 pipeline {
     agent any
@@ -69,30 +69,47 @@ pipeline {
         }
 
         stage('Déploiement') {
-            // seule la branche main est déployée
+            // seule la branche main est déployée : le JAR testé remplace celui du serveur
             when { branch 'main' }
             steps {
-                // les secrets de prod viennent du credential "Secret file" de Jenkins, jamais du repository
-                withCredentials([file(credentialsId: 'affiliatelink-prod-env', variable: 'PROD_ENV')]) {
+                // clé SSH et adresse du serveur viennent des credentials Jenkins ;
+                // les secrets de l'application restent dans le .env du serveur
+                withCredentials([
+                        sshUserPrivateKey(credentialsId: 'vps-ssh', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER'),
+                        string(credentialsId: 'vps-host', variable: 'VPS_HOST')]) {
                     sh '''
-                        export APP_TAG="$(cat image-tag.txt)"
-                        docker compose -p affiliatelink-prod -f compose.prod.yaml --env-file "$PROD_ENV" pull app
-                        docker compose -p affiliatelink-prod -f compose.prod.yaml --env-file "$PROD_ENV" up -d
+                        SSH_OPTS="-i $SSH_KEY -o StrictHostKeyChecking=accept-new"
+                        JAR="$(ls target/*.jar | head -n 1)"
+
+                        # copie sous un nom temporaire : l'ancienne version tourne encore
+                        scp $SSH_OPTS "$JAR" "$SSH_USER@$VPS_HOST:affiliatelink/app-new.jar"
+
+                        # bascule : l'ancien JAR est gardé pour un retour arrière,
+                        # seul le conteneur de l'application est recréé (la base reste en place)
+                        ssh $SSH_OPTS "$SSH_USER@$VPS_HOST" '
+                            set -e
+                            cd ~/affiliatelink
+                            cp app.jar app-previous.jar
+                            mv app-new.jar app.jar
+                            docker compose up -d --no-deps --force-recreate app
+                        '
+
+                        # la nouvelle version doit répondre (base de données comprise), sinon le pipeline échoue
+                        ssh $SSH_OPTS "$SSH_USER@$VPS_HOST" '
+                            for i in $(seq 1 30); do
+                                if curl -fs http://127.0.0.1:8106/actuator/health/readiness; then
+                                    echo ""
+                                    echo "Application déployée et prête"
+                                    exit 0
+                                fi
+                                sleep 5
+                            done
+                            echo "L application ne répond pas après 2 min 30"
+                            docker logs --tail 50 affiliatelink-app
+                            exit 1
+                        '
                     '''
                 }
-                // la version déployée doit répondre (base de données comprise), sinon le pipeline échoue
-                sh '''
-                    for i in $(seq 1 30); do
-                        if curl -fs http://affiliatelink-app:8080/actuator/health/readiness; then
-                            echo ""
-                            echo "Application déployée et prête"
-                            exit 0
-                        fi
-                        sleep 5
-                    done
-                    echo "L'application ne répond pas après 2 min 30"
-                    exit 1
-                '''
             }
         }
     }
