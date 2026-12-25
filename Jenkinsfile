@@ -1,4 +1,5 @@
-// CI : tests -> image Docker -> Docker Hub, à chaque push et sur chaque branche.
+// CI/CD : tests -> image Docker -> Docker Hub, à chaque push et sur chaque branche ;
+// sur main seulement : déploiement de l'image publiée puis vérification de santé.
 // Si une étape échoue, les suivantes ne s'exécutent pas.
 pipeline {
     agent any
@@ -64,6 +65,34 @@ pipeline {
                 always {
                     sh 'docker logout || true'
                 }
+            }
+        }
+
+        stage('Déploiement') {
+            // seule la branche main est déployée
+            when { branch 'main' }
+            steps {
+                // les secrets de prod viennent du credential "Secret file" de Jenkins, jamais du repository
+                withCredentials([file(credentialsId: 'affiliatelink-prod-env', variable: 'PROD_ENV')]) {
+                    sh '''
+                        export APP_TAG="$(cat image-tag.txt)"
+                        docker compose -p affiliatelink-prod -f compose.prod.yaml --env-file "$PROD_ENV" pull app
+                        docker compose -p affiliatelink-prod -f compose.prod.yaml --env-file "$PROD_ENV" up -d
+                    '''
+                }
+                // la version déployée doit répondre (base de données comprise), sinon le pipeline échoue
+                sh '''
+                    for i in $(seq 1 30); do
+                        if curl -fs http://affiliatelink-app:8080/actuator/health/readiness; then
+                            echo ""
+                            echo "Application déployée et prête"
+                            exit 0
+                        fi
+                        sleep 5
+                    done
+                    echo "L'application ne répond pas après 2 min 30"
+                    exit 1
+                '''
             }
         }
     }
