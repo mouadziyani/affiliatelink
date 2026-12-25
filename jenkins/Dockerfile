@@ -5,6 +5,8 @@ USER root
 # seulement le client Docker (pas le daemon), depuis l'image officielle
 COPY --from=docker:cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
+# docker compose : utilisé par le stage "Déploiement" (CD)
+COPY --from=docker:cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 
 USER jenkins
 # plugins installés au build de l'image : même Jenkins pour tout le monde

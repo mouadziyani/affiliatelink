@@ -1,0 +1,49 @@
+# Environnement "prod" local, déployé par Jenkins depuis main :
+# docker compose -p affiliatelink-prod -f compose.prod.yaml --env-file .env.prod up -d
+services:
+  # base de données de prod, séparée de celle du développement
+  postgres-prod:
+    image: postgres:17
+    container_name: affiliatelink-postgres-prod
+    environment:
+      POSTGRES_DB: affiliatelink
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d affiliatelink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # l'image publiée sur Docker Hub par le pipeline
+  app:
+    image: moeuaed/affiliatelink:${APP_TAG:-latest}
+    container_name: affiliatelink-app
+    restart: unless-stopped
+    depends_on:
+      postgres-prod:
+        condition: service_healthy
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres-prod:5432/affiliatelink
+      POSTGRES_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      IP_HASH_SECRET: ${IP_HASH_SECRET}
+      AFFILIATE_LINK_BASE_URL: ${AFFILIATE_LINK_BASE_URL}
+      OTLP_ENDPOINT: http://otel-lgtm:4318
+
+# même réseau que otel-lgtm et Jenkins (créé par compose.yaml)
+networks:
+  default:
+    name: affiliatelink_default
+    external: true
+
+volumes:
+  postgres_prod_data:
